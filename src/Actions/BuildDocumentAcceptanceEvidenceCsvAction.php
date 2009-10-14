@@ -28,7 +28,7 @@ final class BuildDocumentAcceptanceEvidenceCsvAction
             return '';
         }
 
-        fputcsv($stream, [
+        fputcsv($stream, array_map(self::csvValue(...), [
             'id',
             'document_key',
             'document_title',
@@ -46,12 +46,12 @@ final class BuildDocumentAcceptanceEvidenceCsvAction
             'legal_bundle_version',
             'legal_bundle_hash',
             'metadata',
-        ]);
+        ]), escape: '');
 
         $this->query($document, $publication)
             ->cursor()
             ->each(static function (DocumentAcceptance $acceptance) use ($document, $stream): void {
-                fputcsv($stream, [
+                fputcsv($stream, array_map(self::csvValue(...), [
                     self::modelKey($acceptance),
                     $acceptance->document_key,
                     $document->title,
@@ -69,7 +69,7 @@ final class BuildDocumentAcceptanceEvidenceCsvAction
                     $acceptance->legal_bundle_version,
                     $acceptance->legal_bundle_hash,
                     self::json($acceptance->metadata),
-                ]);
+                ]), escape: '');
             });
 
         rewind($stream);
@@ -97,6 +97,14 @@ final class BuildDocumentAcceptanceEvidenceCsvAction
         $key = $model->getKey();
 
         return is_int($key) ? $key : 0;
+    }
+
+    private static function csvValue(string|int|float|bool|null $value): string|int|float|bool|null
+    {
+        // Encode only at the spreadsheet boundary; retain scalar numbers and storage values.
+        return is_string($value) && preg_match('/^(?:[\x00-\x20]*[=+\-@]|[\x00-\x1f])/', $value) === 1
+            ? "'" . $value
+            : $value;
     }
 
     /**

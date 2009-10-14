@@ -28,7 +28,7 @@ final class BuildOutstandingDocumentAcceptancesCsvAction
             return '';
         }
 
-        fputcsv($stream, [
+        fputcsv($stream, array_map(self::csvValue(...), [
             'document_key',
             'document_title',
             'required_publication_id',
@@ -43,7 +43,7 @@ final class BuildOutstandingDocumentAcceptancesCsvAction
             'last_accepted_hash',
             'last_accepted_at',
             'context',
-        ]);
+        ]), escape: '');
 
         $latestPublication = $document->latestPublication();
 
@@ -54,7 +54,7 @@ final class BuildOutstandingDocumentAcceptancesCsvAction
                 ->filter(static fn (DocumentAcceptance $acceptance): bool => $acceptance->document_publication_id !== $latestPublicationId
                     || $acceptance->document_hash !== $latestPublication->content_hash)
                 ->each(static function (DocumentAcceptance $acceptance) use ($document, $latestPublication, $stream): void {
-                    fputcsv($stream, [
+                    fputcsv($stream, array_map(self::csvValue(...), [
                         $document->key,
                         $document->title,
                         self::modelKey($latestPublication),
@@ -69,7 +69,7 @@ final class BuildOutstandingDocumentAcceptancesCsvAction
                         $acceptance->document_hash,
                         $acceptance->accepted_at->toISOString(),
                         $acceptance->context,
-                    ]);
+                    ]), escape: '');
                 });
         }
 
@@ -86,6 +86,14 @@ final class BuildOutstandingDocumentAcceptancesCsvAction
         $key = $model->getKey();
 
         return is_int($key) ? $key : 0;
+    }
+
+    private static function csvValue(string|int|float|bool|null $value): string|int|float|bool|null
+    {
+        // Encode only at the spreadsheet boundary; retain scalar numbers and storage values.
+        return is_string($value) && preg_match('/^(?:[\x00-\x20]*[=+\-@]|[\x00-\x1f])/', $value) === 1
+            ? "'" . $value
+            : $value;
     }
 
     /**
