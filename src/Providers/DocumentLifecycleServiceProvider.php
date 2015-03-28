@@ -31,6 +31,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     public static string $packageName = 'capell-app/document-lifecycle';
 
+    #[Override]
     public function configurePackage(Package $package): void
     {
         $package
@@ -42,10 +43,12 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 '2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle',
                 '2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table',
                 '2026_07_23_150000_expand_legal_acceptance_subject_ids',
+                '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
             ])
             ->hasCommand(ArchiveExpiredDocumentsCommand::class);
     }
 
+    #[Override]
     public function packageRegistered(): void
     {
         $this->app->booting(function (): void {
@@ -69,6 +72,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
         });
     }
 
+    #[Override]
     public function packageBooted(): void
     {
         if (! $this->isPackageInstalled()) {
