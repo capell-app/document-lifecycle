@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\DocumentLifecycle\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
+use Capell\Admin\Support\SiteScope;
 use Illuminate\Foundation\Auth\User;
 use Throwable;
 
@@ -53,13 +54,7 @@ final class DocumentPolicy
             return true;
         }
 
-        foreach ($abilities as $ability) {
-            if ($this->hasPermission($user, $ability)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($abilities, fn (string $ability): bool => $this->hasPermission($user, $ability));
     }
 
     private function hasPermission(User $user, string $ability): bool
@@ -78,7 +73,7 @@ final class DocumentPolicy
     private function isSuperAdmin(User $user): bool
     {
         try {
-            return $user->hasRole(config('capell.roles.super_admin', 'super_admin'));
+            return SiteScope::isGlobalActor($user);
         } catch (Throwable) {
             return false;
         }
