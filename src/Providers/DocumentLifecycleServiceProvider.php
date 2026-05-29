@@ -15,6 +15,7 @@ use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Override;
 use Spatie\LaravelPackageTools\Package;
 
 class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvider
@@ -54,6 +55,12 @@ class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvider
                 ->registerProtectedTables()
                 ->registerPublishingRevisionListener();
         });
+    }
+
+    #[Override]
+    protected function isPackageInstalled(): bool
+    {
+        return CapellCore::isPackageInstalled(static::$packageName);
     }
 
     private function registerAdminResources(): self
@@ -110,10 +117,5 @@ class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvider
         });
 
         return $this;
-    }
-
-    private function isPackageInstalled(): bool
-    {
-        return CapellCore::isPackageInstalled(static::$packageName);
     }
 }

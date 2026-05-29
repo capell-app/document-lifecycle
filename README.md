@@ -10,6 +10,18 @@ Controlled document registration, publication history, and acceptance tracking f
 - Service providers: `packages/document-lifecycle/src/Providers/DocumentLifecycleServiceProvider.php`
 - Capell dependencies: `capell-app/admin`, `capell-app/core`, `capell-app/publishing-studio`
 
+## Why It Helps Your Capell Workflow
+
+- Adds controlled document registry, publication metadata, hashes, and acceptance evidence for compliance-heavy Capell sites.
+- Helps owners prove which document version was published or accepted without inventing a custom audit layer.
+- Fits publishing workflows where documents need clearer state and evidence than ordinary page content.
+
+## Best Used With
+
+- [Publishing Studio](../publishing-studio/README.md)
+- [Diagnostics](../diagnostics/README.md)
+- [Password Policy](../password-policy/README.md)
+
 ## What It Adds
 
 - A Controlled documents admin resource.
@@ -17,6 +29,8 @@ Controlled document registration, publication history, and acceptance tracking f
 - Publication records linked to Publishing Studio revisions.
 - Acceptance records stored in or extending the `legal_acceptances` table.
 - Protected table registration for document and acceptance audit data.
+
+Use this package when a site needs evidence that a controlled document was published and accepted. It is not a general file manager; media and downloadable assets stay in the media packages.
 
 ## Admin Surface
 
@@ -42,6 +56,7 @@ Run migrations through the host application package install flow.
 
 ## Docs
 
+- [docs index](docs/README.md)
 - [overview.md](docs/overview.md)
 
 ## Testing
