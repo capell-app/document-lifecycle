@@ -6,14 +6,14 @@
     "kind": "package",
     "capellApiVersion": "^4.0",
     "version": "4.x-dev",
-    "description": "Controlled document registry, publication metadata, hashes, and acceptance evidence for Capell CMS.",
+    "description": "Document Lifecycle tracks controlled documents as admin-managed records with version-labelled, content-hashed publications and acceptance history. Admin users can publish manual versions, matching Publishing Studio revisions can create publication records automatically, and acceptance records show which actor accepted which document version and when. The package also registers protected audit tables, a health diagnostic, and an authenticated Customer Portal feed for account self-service history.",
     "product": {
         "group": "Capell Operations",
         "tier": "premium",
         "bundle": "operations"
     },
     "namespace": "Capell\\DocumentLifecycle",
-    "surfaces": ["admin", "console", "frontend"],
+    "surfaces": ["admin", "console"],
     "dependencies": {
         "requires": [
             "capell-app/admin",
@@ -40,6 +40,12 @@
             "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentResourceContribution",
             "resourceClass": "Capell\\DocumentLifecycle\\Filament\\Resources\\Documents\\DocumentResource",
             "group": "Document"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentLifecycleRetentionScheduleContribution",
+            "command": "capell:document-lifecycle:archive-expired",
+            "frequency": "daily"
         }
     ],
     "database": {
@@ -55,7 +61,8 @@
         "install": null,
         "setup": null,
         "demo": null,
-        "doctor": null
+        "doctor": null,
+        "retention": "capell:document-lifecycle:archive-expired"
     },
     "settings": [],
     "permissions": [
@@ -74,6 +81,11 @@
         "document-lifecycle",
         "document-lifecycle-admin",
         "document-lifecycle-acceptance",
+        "document-lifecycle-evidence-export",
+        "document-lifecycle-signed-evidence",
+        "document-lifecycle-reacceptance-report",
+        "document-lifecycle-retention",
+        "document-lifecycle-publication-diff",
         "document-lifecycle-customer-portal-document-feed"
     ],
     "performance": {
@@ -104,12 +116,32 @@
         "privateDocsRequested": true
     },
     "marketplace": {
-        "summary": "Controlled document registry, publication metadata, hashes, and acceptance evidence for Capell CMS.",
+        "summary": "Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.",
         "screenshots": [
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Document Lifecycle extension preview image",
                 "caption": "Document Lifecycle extension preview"
+            },
+            {
+                "path": "docs/screenshots/controlled-documents-index.png",
+                "alt": "Document Lifecycle controlled documents index in Capell admin",
+                "caption": "Controlled documents index"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-edit.png",
+                "alt": "Document Lifecycle controlled document edit form in Capell admin",
+                "caption": "Controlled document edit form"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-publications.png",
+                "alt": "Document Lifecycle publications relation manager with version and hash evidence",
+                "caption": "Document publications"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-acceptances.png",
+                "alt": "Document Lifecycle acceptances relation manager with actor and version evidence",
+                "caption": "Document acceptances"
             }
         ],
         "categories": ["admin", "console", "operations"]

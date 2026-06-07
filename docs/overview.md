@@ -16,24 +16,32 @@ Document Lifecycle tracks controlled documents across publication and acceptance
 ## What It Adds
 
 - `DocumentResource` in the admin Websites navigation group.
-- Read/edit access to controlled document records.
+- Register/edit access to controlled document records.
+- Publish, archive, restore, and manual admin acceptance actions for moving controlled documents through the admin lifecycle without bypassing package Actions.
 - Publication and acceptance relation managers on each document.
+- CSV export for acceptance evidence, with optional per-publication/version filtering.
+- Re-acceptance detection and an outstanding acceptances CSV report when a newer publication supersedes prior acceptances.
 - Actions for registering documents, publishing versioned content, resolving the latest publication, and recording acceptances.
 - Publishing Studio revision listener that creates document publications when a matching registered document is published.
 - Protected table registration for document and acceptance audit tables.
 
 ## Admin Surfaces
 
-| Surface                       | Purpose                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `DocumentResource` index      | Lists controlled documents with key, title, status, publication count, and update time. |
-| `EditDocument`                | Edits title, status, and metadata for a controlled document.                            |
-| `PublicationsRelationManager` | Shows version labels, content hashes, publishing revision IDs, and publish times.       |
-| `AcceptancesRelationManager`  | Shows accepted versions, hashes, contexts, acceptors, and acceptance times.             |
+| Surface                       | Purpose                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DocumentResource` index      | Lists controlled documents with key, title, status, publication count, update time, and publish/version, record-acceptance, archive, and restore row actions. |
+| `CreateDocument`              | Registers a controlled document through `RegisterDocumentAction`, including key slugging and initial status.                                                  |
+| `EditDocument`                | Edits title, status, and metadata for a controlled document.                                                                                                  |
+| `PublicationsRelationManager` | Shows version labels, content hashes, publishing revision IDs, and publish times.                                                                             |
+| `AcceptancesRelationManager`  | Shows accepted versions, hashes, contexts, acceptors, and acceptance times, with CSV export for the full ledger, one publication, or outstanding stale acceptances. |
+
+Archived documents can be restored from the index. Restore returns documents with publications to `active`, and documents without publications to `draft`. Manual admin publishes call `PublishDocumentAction` with pasted content, an optional version label, the authenticated admin as publishing actor, and an optional admin note. Manual admin acceptances call `RecordDocumentAcceptanceAction` for the authenticated admin against the latest publication; documents without publications do not show the acceptance action.
 
 ## Frontend Surfaces
 
-This package does not register public frontend routes or Blade views in the current implementation. Public projects should call package actions from their own consent, legal, or account flows when recording acceptances.
+This package does not register public frontend routes or Blade views in the current implementation, and the package manifest intentionally declares only `admin` and `console` surfaces. Public projects should call package actions from their own consent, legal, or account flows when recording acceptances.
+
+The Customer Portal integration is an authenticated self-service feed for a portal account's own acceptance history. It is not anonymous frontend output and should not be treated as a package-owned public rendering surface.
 
 ## Screenshot Coverage
 
@@ -43,6 +51,8 @@ The screenshot contract is stored in [screenshots.json](screenshots.json). The f
 - controlled document edit form;
 - publications relation manager;
 - acceptances relation manager.
+
+Those admin captures are committed under `docs/screenshots/` and promoted into the marketplace manifest alongside the extension card.
 
 ## Install And Verify
 

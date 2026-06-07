@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Models;
 
+use Capell\DocumentLifecycle\Database\Factories\DocumentFactory;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,8 +22,11 @@ use Override;
  * @property string|null $documentable_type
  * @property int|null $documentable_id
  * @property array<array-key, mixed>|null $metadata
+ * @property CarbonImmutable|null $review_due_at
+ * @property CarbonImmutable|null $expires_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read int|null $publications_count
  */
 class Document extends Model
 {
@@ -38,6 +42,8 @@ class Document extends Model
         'documentable_type',
         'documentable_id',
         'metadata',
+        'review_due_at',
+        'expires_at',
     ];
 
     /**
@@ -72,12 +78,22 @@ class Document extends Model
             ->first();
     }
 
+    /**
+     * @return DocumentFactory
+     */
+    protected static function newFactory(): Factory
+    {
+        return DocumentFactory::new();
+    }
+
     #[Override]
     protected function casts(): array
     {
         return [
             'status' => DocumentStatusEnum::class,
             'metadata' => 'array',
+            'review_due_at' => 'immutable_datetime',
+            'expires_at' => 'immutable_datetime',
         ];
     }
 }

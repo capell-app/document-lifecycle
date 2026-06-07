@@ -1,6 +1,6 @@
 {
     "name": "capell-app/document-lifecycle",
-    "description": "Controlled document registry, publication metadata, hashes, and acceptance evidence for Capell",
+    "description": "Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.",
     "keywords": [
         "capell",
         "document-lifecycle",
