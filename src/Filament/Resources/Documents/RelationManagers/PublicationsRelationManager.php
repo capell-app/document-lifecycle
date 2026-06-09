@@ -7,8 +7,8 @@ namespace Capell\DocumentLifecycle\Filament\Resources\Documents\RelationManagers
 use BackedEnum;
 use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationDiffAction;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
+use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +40,7 @@ final class PublicationsRelationManager extends RelationManager
                         function () use ($record): void {
                             echo BuildDocumentPublicationDiffAction::run($record);
                         },
-                        'document-publication-diff-' . $record->getKey() . '-' . now()->format('Y-m-d-His') . '.json',
+                        'document-publication-diff-' . $this->modelKey($record) . '-' . now()->format('Y-m-d-His') . '.json',
                         ['Content-Type' => 'application/json'],
                     )),
             ])
@@ -69,5 +69,12 @@ final class PublicationsRelationManager extends RelationManager
     protected static function getPluralModelLabel(): string
     {
         return __('capell-document-lifecycle::navigation.relations.publications');
+    }
+
+    private function modelKey(Model $model): int
+    {
+        $key = $model->getKey();
+
+        return is_int($key) ? $key : 0;
     }
 }
