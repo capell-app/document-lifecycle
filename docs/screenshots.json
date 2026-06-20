@@ -51,7 +51,10 @@
             "scenario": "admin-index",
             "url": "/screenshot-fixtures/document-lifecycle/controlled-document-publications",
             "waitFor": ".document-lifecycle",
-            "colorSchemes": ["light"]
+            "colorSchemes": ["light"],
+            "covers": [
+                "packages/document-lifecycle/src/Filament/Resources/Documents/RelationManagers/PublicationsRelationManager.php"
+            ]
         },
         {
             "id": "controlled-document-acceptances",
@@ -67,7 +70,10 @@
             "scenario": "admin-index",
             "url": "/screenshot-fixtures/document-lifecycle/controlled-document-acceptances",
             "waitFor": ".document-lifecycle",
-            "colorSchemes": ["light"]
+            "colorSchemes": ["light"],
+            "covers": [
+                "packages/document-lifecycle/src/Filament/Resources/Documents/RelationManagers/AcceptancesRelationManager.php"
+            ]
         }
     ]
 }
