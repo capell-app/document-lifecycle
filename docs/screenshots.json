@@ -74,6 +74,54 @@
             "covers": [
                 "packages/document-lifecycle/src/Filament/Resources/Documents/RelationManagers/AcceptancesRelationManager.php"
             ]
+        },
+        {
+            "id": "controlled-document-publish-action",
+            "title": "Controlled document publish action.",
+            "package": "document-lifecycle",
+            "surface": "admin",
+            "targetType": "admin-action",
+            "target": "DocumentResource:publish",
+            "required": false,
+            "notes": "Capture the manual publication action or review state with version label, content hash, source revision, and publish confirmation visible.",
+            "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-publish-action.png",
+            "useCase": "A compliance admin reviews the immutable publication details before releasing a controlled document version.",
+            "scenario": "admin-index",
+            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-publish-action",
+            "waitFor": ".document-lifecycle",
+            "colorSchemes": ["light"]
+        },
+        {
+            "id": "controlled-document-acceptance-certificate",
+            "title": "Document acceptance certificate.",
+            "package": "document-lifecycle",
+            "surface": "admin",
+            "targetType": "admin-workflow",
+            "target": "BuildDocumentAcceptanceCertificateAction",
+            "required": false,
+            "notes": "Capture an acceptance evidence/certificate state showing accepted version, actor, context, timestamp, and document hash.",
+            "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-acceptance-certificate.png",
+            "useCase": "A reviewer proves which document version was accepted during a compliance workflow.",
+            "scenario": "admin-index",
+            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-acceptance-certificate",
+            "waitFor": ".document-lifecycle",
+            "colorSchemes": ["light"]
+        },
+        {
+            "id": "controlled-document-portal-feed",
+            "title": "Controlled documents customer portal feed.",
+            "package": "document-lifecycle",
+            "surface": "frontend",
+            "targetType": "frontend-page",
+            "target": "DocumentLifecyclePortalSelfServiceItemProvider",
+            "required": false,
+            "notes": "Capture the authenticated Customer Portal self-service item showing accepted documents and outstanding document acceptance requirements without exposing admin links.",
+            "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-portal-feed.png",
+            "useCase": "A customer reviews required policy documents and acceptance history from their portal.",
+            "scenario": "frontend-page",
+            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-portal-feed",
+            "waitFor": ".document-lifecycle",
+            "colorSchemes": ["light"]
         }
     ]
 }
