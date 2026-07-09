@@ -11,6 +11,8 @@ use Capell\PublishingStudio\Models\PublishingRevision;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -36,37 +38,70 @@ final class PublishDocumentAction
         $contentHash = ComputeDocumentContentHashAction::run($content);
         $publicationMetadata = $this->publicationMetadata($content, $metadata);
 
-        $publication = $document->publications()
-            ->where('version_label', $versionLabel)
-            ->first();
+        return DB::transaction(function () use ($document, $publishedRevision, $versionLabel, $publishedActor, $publishedAt, $publicationMetadata, $contentHash): DocumentPublication {
+            $lockedDocument = Document::query()
+                ->whereKey($document->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($publication instanceof DocumentPublication) {
-            if (! hash_equals($publication->content_hash, $contentHash)) {
-                throw new LogicException(sprintf(
-                    'Document [%s] version [%s] has already been published with a different content hash.',
-                    $document->key,
-                    $versionLabel,
-                ));
+            $publication = $lockedDocument->publications()
+                ->where('version_label', $versionLabel)
+                ->first();
+
+            if ($publication instanceof DocumentPublication) {
+                $this->assertSameContentHash($lockedDocument, $publication, $contentHash);
+                $this->activateDocument($lockedDocument);
+
+                return $publication;
             }
 
-            $this->activateDocument($document);
+            try {
+                $publication = $lockedDocument->publications()->create([
+                    'published_revision_id' => $publishedRevision?->getKey(),
+                    'version_label' => $versionLabel,
+                    'content_hash' => $contentHash,
+                    'published_actor_type' => $this->morphType($publishedActor),
+                    'published_actor_id' => $publishedActor?->getKey(),
+                    'published_at' => $publishedAt,
+                    'metadata' => $publicationMetadata,
+                ]);
+            } catch (QueryException $exception) {
+                if (! $this->isUniqueConstraintViolation($exception)) {
+                    throw $exception;
+                }
+
+                $publication = $lockedDocument->publications()
+                    ->where('version_label', $versionLabel)
+                    ->firstOrFail();
+
+                $this->assertSameContentHash($lockedDocument, $publication, $contentHash);
+            }
+
+            $this->activateDocument($lockedDocument);
 
             return $publication;
+        });
+    }
+
+    private function assertSameContentHash(Document $document, DocumentPublication $publication, string $contentHash): void
+    {
+        if (hash_equals($publication->content_hash, $contentHash)) {
+            return;
         }
 
-        $publication = $document->publications()->create([
-            'published_revision_id' => $publishedRevision?->getKey(),
-            'version_label' => $versionLabel,
-            'content_hash' => $contentHash,
-            'published_actor_type' => $this->morphType($publishedActor),
-            'published_actor_id' => $publishedActor?->getKey(),
-            'published_at' => $publishedAt,
-            'metadata' => $publicationMetadata,
-        ]);
+        throw new LogicException(sprintf(
+            'Document [%s] version [%s] has already been published with a different content hash.',
+            $document->key,
+            $publication->version_label,
+        ));
+    }
 
-        $this->activateDocument($document);
+    private function isUniqueConstraintViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) ($exception->errorInfo[0] ?? '');
 
-        return $publication;
+        return in_array($sqlState, ['23000', '23505'], true)
+            || str_contains($exception->getMessage(), 'document_lifecycle_publications_document_id_version_label_unique');
     }
 
     private function activateDocument(Document $document): void
