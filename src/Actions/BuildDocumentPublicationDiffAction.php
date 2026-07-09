@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Actions;
 
+use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Model;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -89,11 +90,11 @@ final class BuildDocumentPublicationDiffAction
 
     private function snapshot(?DocumentPublication $publication): ?string
     {
-        if (! $publication instanceof DocumentPublication || ! is_array($publication->metadata)) {
+        if (! $publication instanceof DocumentPublication || ! $publication->metadata instanceof DocumentPublicationMetadataData) {
             return null;
         }
 
-        $snapshot = $publication->metadata['content_snapshot'] ?? null;
+        $snapshot = $publication->metadata->get('content_snapshot');
 
         return is_string($snapshot) ? $snapshot : null;
     }

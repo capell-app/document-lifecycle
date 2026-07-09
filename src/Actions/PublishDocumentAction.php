@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Actions;
 
+use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
+use Capell\DocumentLifecycle\Exceptions\DocumentContentConflictException;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\PublishingStudio\Models\PublishingRevision;
@@ -13,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 final class PublishDocumentAction
@@ -89,11 +90,7 @@ final class PublishDocumentAction
             return;
         }
 
-        throw new LogicException(sprintf(
-            'Document [%s] version [%s] has already been published with a different content hash.',
-            $document->key,
-            $publication->version_label,
-        ));
+        throw DocumentContentConflictException::forPublication($document, $publication);
     }
 
     private function isUniqueConstraintViolation(QueryException $exception): bool
@@ -136,15 +133,14 @@ final class PublishDocumentAction
     /**
      * @param  array<string, mixed>|string|Model  $content
      * @param  array<string, mixed>  $metadata
-     * @return array<string, mixed>
      */
-    private function publicationMetadata(array|string|Model $content, array $metadata): array
+    private function publicationMetadata(array|string|Model $content, array $metadata): DocumentPublicationMetadataData
     {
-        return [
-            ...$metadata,
-            'content_snapshot' => $this->snapshot($content),
-            'content_snapshot_format' => is_string($content) ? 'text' : 'json',
-        ];
+        return DocumentPublicationMetadataData::withContentSnapshot(
+            metadata: $metadata,
+            snapshot: $this->snapshot($content),
+            format: is_string($content) ? 'text' : 'json',
+        );
     }
 
     /**

@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationDiffAction;
 use Capell\DocumentLifecycle\Actions\ComputeDocumentContentHashAction;
 use Capell\DocumentLifecycle\Actions\PublishDocumentAction;
 use Capell\DocumentLifecycle\Actions\RegisterDocumentAction;
 use Capell\DocumentLifecycle\Actions\ResolveLatestDocumentPublicationAction;
+use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
+use Capell\DocumentLifecycle\Exceptions\DocumentContentConflictException;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\PublishingStudio\Enums\PublishingRevisionEventEnum;
 use Capell\PublishingStudio\Models\PublishingRevision;
@@ -34,10 +37,22 @@ it('publishes controlled documents with stable content hashes', function (): voi
 
     expect($first)->toBeInstanceOf(DocumentPublication::class)
         ->and($first->content_hash)->toHaveLength(64)
+        ->and($first->metadata)->toBeInstanceOf(DocumentPublicationMetadataData::class)
+        ->and($first->metadata?->get('source'))->toBe('cms')
+        ->and($first->metadata?->get('content_snapshot_format'))->toBe('json')
         ->and($second->content_hash)->toHaveLength(64)
         ->and($second->content_hash)->not->toBe($first->content_hash)
         ->and($document->refresh()->status)->toBe(DocumentStatusEnum::Active)
         ->and(ResolveLatestDocumentPublicationAction::run('terms')->is($second))->toBeTrue();
+
+    $rawMetadata = DocumentPublication::query()
+        ->whereKey($first->getKey())
+        ->toBase()
+        ->value('metadata');
+
+    expect($rawMetadata)->toBeString()
+        ->and($rawMetadata)->toContain('"source":"cms"')
+        ->and($rawMetadata)->not->toContain('"values"');
 });
 
 it('normalises associative payload order before hashing', function (): void {
@@ -83,7 +98,7 @@ it('keeps document publication versions immutable', function (): void {
         content: ['body' => 'Changed content'],
         versionLabel: '2026-05-07',
     );
-})->throws(LogicException::class);
+})->throws(DocumentContentConflictException::class);
 
 it('does not mutate an existing publication when a version hash conflicts', function (): void {
     $document = RegisterDocumentAction::run('terms', 'Terms of Service');
@@ -100,10 +115,32 @@ it('does not mutate an existing publication when a version hash conflicts', func
             content: ['body' => 'Changed content'],
             versionLabel: '2026-05-07',
         );
-    })->toThrow(LogicException::class);
+    })->toThrow(DocumentContentConflictException::class);
 
     expect($publication->refresh()->content_hash)->toBe($originalHash)
         ->and(DocumentPublication::query()->count())->toBe(1);
+});
+
+it('builds document publication diffs from typed metadata snapshots', function (): void {
+    $document = RegisterDocumentAction::run('terms', 'Terms of Service');
+
+    PublishDocumentAction::run(
+        document: $document,
+        content: 'Version one',
+        versionLabel: '2026-05-07',
+    );
+    $second = PublishDocumentAction::run(
+        document: $document->refresh(),
+        content: 'Version two',
+        versionLabel: '2026-05-08',
+    );
+
+    $payload = json_decode(BuildDocumentPublicationDiffAction::run($second), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(data_get($payload, 'from.snapshot_available'))->toBeTrue()
+        ->and(data_get($payload, 'to.snapshot_available'))->toBeTrue()
+        ->and(data_get($payload, 'diff.0.before'))->toBe('Version one')
+        ->and(data_get($payload, 'diff.0.after'))->toBe('Version two');
 });
 
 it('creates document publications from publishing revision rows for registered documents', function (): void {
@@ -137,7 +174,7 @@ it('creates document publications from publishing revision rows for registered d
         ->and($publication->published_revision_id)->toBe($revision->getKey())
         ->and($publication->version_label)->toBe('r1')
         ->and($publication->content_hash)->toBe(ComputeDocumentContentHashAction::run($revision->after_payload))
-        ->and(($publication->metadata ?? [])['publishing_revision_uuid'] ?? null)->toBe($revision->uuid);
+        ->and($publication->metadata?->get('publishing_revision_uuid'))->toBe($revision->uuid);
 });
 
 it('moves a documentable pointer when a published revision replaces a uuid-matched live row', function (): void {
