@@ -23,6 +23,11 @@
             "Capell\\DocumentLifecycle\\Database\\Factories\\": "database/factories"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Capell\\DocumentLifecycle\\Tests\\": "tests/"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
