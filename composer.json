@@ -13,9 +13,9 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^0.0.2 || 0.0.x-dev",
-        "capell-app/core": "^0.0.2 || 0.0.x-dev",
-        "capell-app/publishing-studio": "^0.0.2 || 0.0.x-dev"
+        "capell-app/admin": "^0.0.3 || 0.0.x-dev",
+        "capell-app/core": "^0.0.3 || 0.0.x-dev",
+        "capell-app/publishing-studio": "^0.0.3 || 0.0.x-dev"
     },
     "autoload": {
         "psr-4": {
