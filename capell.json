@@ -1,0 +1,226 @@
+{
+    "manifest-version": 3,
+    "name": "capell-app/document-lifecycle",
+    "slug": "document-lifecycle",
+    "displayName": "Document Lifecycle",
+    "kind": "package",
+    "capellApiVersion": "^0.0.1",
+    "version": "0.0.x-dev",
+    "description": "Document Lifecycle tracks controlled documents as admin-managed records with version-labelled, content-hashed publications and acceptance history. Admin users can publish manual versions, matching Publishing Studio revisions can create publication records automatically, and acceptance records show which actor accepted which document version and when. The package also registers protected audit tables, a health diagnostic, and an authenticated Customer Portal feed for account self-service history.",
+    "product": {
+        "group": "Capell Operations",
+        "tier": "premium",
+        "bundle": "operations"
+    },
+    "namespace": "Capell\\DocumentLifecycle",
+    "surfaces": ["admin", "console"],
+    "dependencies": {
+        "requires": [
+            "capell-app/admin",
+            "capell-app/core",
+            "capell-app/publishing-studio"
+        ],
+        "supports": ["capell-app/customer-portal"],
+        "conflicts": []
+    },
+    "providers": {
+        "metadata": [],
+        "install": [
+            "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
+        ],
+        "runtime": [],
+        "admin": [
+            "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
+        ],
+        "frontend": []
+    },
+    "contributes": [
+        {
+            "type": "admin-resource",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentResourceContribution",
+            "resourceClass": "Capell\\DocumentLifecycle\\Filament\\Resources\\Documents\\DocumentResource",
+            "group": "Document"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentLifecycleRetentionScheduleContribution",
+            "command": "capell:document-lifecycle:archive-expired",
+            "frequency": "daily"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentLifecycleModelsContribution",
+            "modelClasses": [
+                "Capell\\DocumentLifecycle\\Models\\Document",
+                "Capell\\DocumentLifecycle\\Models\\DocumentPublication",
+                "Capell\\DocumentLifecycle\\Models\\DocumentAcceptance"
+            ],
+            "morphAliases": {
+                "document_lifecycle_document": "Capell\\DocumentLifecycle\\Models\\Document",
+                "document_lifecycle_publication": "Capell\\DocumentLifecycle\\Models\\DocumentPublication",
+                "document_acceptance": "Capell\\DocumentLifecycle\\Models\\DocumentAcceptance"
+            }
+        },
+        {
+            "type": "migration",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentLifecycleMigrationsContribution",
+            "migrationFiles": [
+                "2026_05_10_190868_01_create_document_lifecycle_documents_table",
+                "2026_05_10_190868_02_create_document_lifecycle_publications_table",
+                "2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle",
+                "2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table"
+            ],
+            "requiredTables": [
+                "document_lifecycle_documents",
+                "document_lifecycle_publications",
+                "legal_acceptances"
+            ]
+        }
+    ],
+    "database": {
+        "migrations": true,
+        "settings": false,
+        "requiredTables": [
+            "document_lifecycle_documents",
+            "document_lifecycle_publications",
+            "legal_acceptances"
+        ]
+    },
+    "commands": {
+        "install": null,
+        "setup": null,
+        "demo": null,
+        "doctor": null,
+        "retention": "capell:document-lifecycle:archive-expired"
+    },
+    "settings": [],
+    "permissions": [
+        "ViewAny:Document",
+        "View:Document",
+        "Create:Document",
+        "Update:Document",
+        "Delete:Document",
+        "DeleteAny:Document",
+        "Restore:Document",
+        "ForceDelete:Document",
+        "Replicate:Document",
+        "Reorder:Document"
+    ],
+    "capabilities": [
+        "document-lifecycle",
+        "document-lifecycle-admin",
+        "document-lifecycle-acceptance",
+        "document-lifecycle-customer-portal-document-feed"
+    ],
+    "security": {
+        "riskTier": "standard",
+        "publicSurface": {
+            "routeNames": [],
+            "auth": "none",
+            "csrfExemptRoutes": [],
+            "signedRoutes": [],
+            "tokenizedRoutes": [],
+            "webhookRoutes": [],
+            "throttledRoutes": []
+        },
+        "sensitiveData": {
+            "encryptedFields": [],
+            "hashedTokenFields": [
+                "document_lifecycle_publications.content_hash",
+                "legal_acceptances.document_hash",
+                "legal_acceptances.ip_hash",
+                "legal_acceptances.legal_bundle_hash",
+                "legal_acceptances.user_agent_hash"
+            ],
+            "redactedOutputClasses": [],
+            "plaintextJustifications": []
+        },
+        "publicOutput": {
+            "cacheSafe": false,
+            "forbidAuthoringSurface": true,
+            "forbidSecrets": true,
+            "forbidPublicBladeQueries": true
+        },
+        "externalHttpClients": {
+            "requiresTimeouts": false,
+            "requiresSecretRedaction": false,
+            "clients": []
+        },
+        "adminSurface": {
+            "authorization": "permissions",
+            "permissions": [
+                "ViewAny:Document",
+                "View:Document",
+                "Create:Document",
+                "Update:Document",
+                "Delete:Document",
+                "DeleteAny:Document",
+                "Restore:Document",
+                "ForceDelete:Document",
+                "Replicate:Document",
+                "Reorder:Document"
+            ]
+        }
+    },
+    "performance": {
+        "frontendRenderBudgetMs": 0,
+        "adminQueryBudget": 40,
+        "cacheTags": [],
+        "cacheSafety": {
+            "cacheable": false,
+            "variesBy": [],
+            "sensitiveOutput": true,
+            "invalidationSources": [],
+            "queueInvalidation": false
+        }
+    },
+    "healthChecks": [
+        {
+            "key": "document-lifecycle.package-health",
+            "label": "Document Lifecycle package surfaces, providers, and install health are discoverable by Diagnostics.",
+            "class": "Capell\\DocumentLifecycle\\Health\\DocumentLifecycleHealthCheck",
+            "severity": "critical",
+            "surface": "admin"
+        }
+    ],
+    "commercial": {
+        "proposedLicense": "paid",
+        "requestedCertification": "first-party",
+        "supportPolicy": "priority",
+        "privateDocsRequested": true
+    },
+    "marketplace": {
+        "summary": "Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.",
+        "screenshots": [
+            {
+                "path": "docs/assets/marketplace/extension-card.jpg",
+                "alt": "Document Lifecycle extension preview image",
+                "caption": "Document Lifecycle extension preview"
+            },
+            {
+                "path": "docs/screenshots/controlled-documents-index.png",
+                "alt": "Document Lifecycle controlled documents index in Capell admin",
+                "caption": "Controlled documents index"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-edit.png",
+                "alt": "Document Lifecycle controlled document edit form in Capell admin",
+                "caption": "Controlled document edit form"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-publications.png",
+                "alt": "Document Lifecycle publications relation manager with version and hash evidence",
+                "caption": "Document publications"
+            },
+            {
+                "path": "docs/screenshots/controlled-document-acceptances.png",
+                "alt": "Document Lifecycle acceptances relation manager with actor and version evidence",
+                "caption": "Document acceptances"
+            }
+        ],
+        "categories": ["admin", "console", "operations"]
+    },
+    "contributionTraceability": {
+        "deferredContributions": []
+    }
+}
