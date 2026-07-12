@@ -2,7 +2,7 @@
 
 <!-- prettier-ignore-start -->
 
-## What This Extension Adds
+## What This Plugin Adds
 
 Document Lifecycle is an **Available**, **Schema-owning** Capell package in the **Capell Operations** product group. It ships as `capell-app/document-lifecycle` and extends these surfaces: admin, console.
 
@@ -29,10 +29,17 @@ Status details:
 
 Screenshot contract: `docs/screenshots.json`.
 
+![Controlled documents index](docs/screenshots/controlled-documents-index.png)
+
+![Controlled document edit form](docs/screenshots/controlled-document-edit.png)
+
 - Controlled documents index (admin, required).
 - Controlled document edit form (admin, required).
 - Document publications relation manager (admin, required).
 - Document acceptances relation manager (admin, required).
+- Controlled document publish action (admin, optional).
+- Document acceptance certificate (admin, optional).
+- Controlled documents customer portal feed (frontend, optional).
 
 ## Technical Shape
 
@@ -42,7 +49,7 @@ Screenshot contract: `docs/screenshots.json`.
 - Filament classes: `DocumentResource`, `CreateDocument`, `EditDocument`, `ListDocuments`, `AcceptancesRelationManager`, `PublicationsRelationManager`.
 - Policies: `DocumentPolicy`.
 - Actions: `ArchiveDocumentAction`, `ArchiveExpiredDocumentsAction`, `BuildDocumentAcceptanceCertificateAction`, `BuildDocumentAcceptanceEvidenceCsvAction`, `BuildDocumentLifecycleHealthReportAction`, `BuildDocumentPublicationDiffAction`, `BuildOutstandingDocumentAcceptancesCsvAction`, `ComputeDocumentContentHashAction`, `PublishDocumentAction`, `PublishDocumentFromPublishingRevisionAction`, `RecordDocumentAcceptanceAction`, `RegisterDocumentAction`, `and 3 more`.
-- Data objects: `DocumentLifecycleHealthReportData`.
+- Data objects: `DocumentLifecycleHealthReportData`, `DocumentPublicationMetadataData`.
 - Command signatures: `capell:document-lifecycle:archive-expired`.
 - Console command classes: `ArchiveExpiredDocumentsCommand`.
 - Manifest contributions: `admin-resource: Capell\DocumentLifecycle\Manifest\DocumentResourceContribution`, `migration: Capell\DocumentLifecycle\Manifest\DocumentLifecycleMigrationsContribution`, `model: Capell\DocumentLifecycle\Manifest\DocumentLifecycleModelsContribution`, `scheduled-job: Capell\DocumentLifecycle\Manifest\DocumentLifecycleRetentionScheduleContribution`.
