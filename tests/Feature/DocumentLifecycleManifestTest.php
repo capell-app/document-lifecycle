@@ -85,7 +85,7 @@ it('declares the document admin resource as a manifest contribution', function (
         ->and($contribution['class'] ?? null)->toBe(DocumentResourceContribution::class)
         ->and($contribution['resourceClass'] ?? null)->toBe(DocumentResource::class)
         ->and($contribution['group'] ?? null)->toBe('Document')
-        ->and(DocumentResourceContribution::compatibleCapellApiVersion())->toBe('^4.0')
+        ->and(DocumentResourceContribution::compatibleCapellApiVersion())->toBe('^0.0')
         ->and(class_implements(DocumentResourceContribution::class))->toContain(RegistersExtensionAdminResource::class);
 });
 
@@ -114,7 +114,7 @@ it('declares the retention command as a scheduled job contribution', function ()
         ->and($contribution['class'] ?? null)->toBe(DocumentLifecycleRetentionScheduleContribution::class)
         ->and($contribution['command'] ?? null)->toBe('capell:document-lifecycle:archive-expired')
         ->and($contribution['frequency'] ?? null)->toBe('daily')
-        ->and(DocumentLifecycleRetentionScheduleContribution::compatibleCapellApiVersion())->toBe('^4.0')
+        ->and(DocumentLifecycleRetentionScheduleContribution::compatibleCapellApiVersion())->toBe('^0.0')
         ->and(class_implements(DocumentLifecycleRetentionScheduleContribution::class))->toContain(RunsScheduledExtensionJob::class);
 });
 
