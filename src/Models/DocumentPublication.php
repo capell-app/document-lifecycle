@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Models;
 
+use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Database\Factories\DocumentPublicationFactory;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -22,7 +23,7 @@ use Override;
  * @property string|null $published_actor_type
  * @property int|null $published_actor_id
  * @property CarbonImmutable $published_at
- * @property array<array-key, mixed>|null $metadata
+ * @property DocumentPublicationMetadataData|null $metadata
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Document $document
@@ -74,7 +75,7 @@ class DocumentPublication extends Model
     {
         return [
             'published_at' => 'immutable_datetime',
-            'metadata' => 'array',
+            'metadata' => DocumentPublicationMetadataData::class,
         ];
     }
 }

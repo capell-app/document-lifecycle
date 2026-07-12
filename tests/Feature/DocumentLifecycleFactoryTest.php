@@ -56,7 +56,7 @@ it('creates documents, publications, and acceptances through package factories',
         ->and($publication)->toBeInstanceOf(DocumentPublication::class)
         ->and($publication->document_id)->toBe($document->getKey())
         ->and($publication->content_hash)->toHaveLength(64)
-        ->and($publication->metadata)->toBe(['source' => 'factory'])
+        ->and($publication->metadata?->toArray())->toBe(['source' => 'factory'])
         ->and($acceptance)->toBeInstanceOf(DocumentAcceptance::class)
         ->and($acceptance->document_key)->toBe($document->key)
         ->and($acceptance->document_version)->toBe($publication->version_label)
@@ -91,8 +91,8 @@ it('creates publication factory state from a Publishing Studio revision', functi
 
     expect($publication->published_revision_id)->toBe($revision->getKey())
         ->and($publication->version_label)->toBe('r3')
-        ->and($publication->metadata['publishing_revision_uuid'] ?? null)->toBe($revision->uuid)
-        ->and($publication->metadata['revisionable_type'] ?? null)->toBe(Document::class)
+        ->and($publication->metadata?->get('publishing_revision_uuid'))->toBe($revision->uuid)
+        ->and($publication->metadata?->get('revisionable_type'))->toBe(Document::class)
         ->and($publication->content_hash)->toHaveLength(64);
 });
 
