@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/DocumentLifecycleTestCase.php';
 it('passes when tables, columns, protected tables, morph map, and listener are all wired', function (): void {
     $report = DocumentLifecycleHealthCheck::report();
 
-    expect(DocumentLifecycleHealthCheck::compatibleCapellApiVersion())->toBe('^4.0')
+    expect(DocumentLifecycleHealthCheck::compatibleCapellApiVersion())->toBe('^1.0')
         ->and($report->status)->toBe('passed')
         ->and($report->tablesPresent)->toBeTrue()
         ->and($report->acceptanceColumnsPresent)->toBeTrue()

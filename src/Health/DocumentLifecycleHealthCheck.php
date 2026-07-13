@@ -14,7 +14,7 @@ final class DocumentLifecycleHealthCheck implements ChecksExtensionHealth
 {
     public static function compatibleCapellApiVersion(): string
     {
-        return '^4.0';
+        return '^1.0';
     }
 
     public static function report(): DocumentLifecycleHealthReportData
