@@ -4,7 +4,7 @@
 
 ## What This Plugin Adds
 
-Document Lifecycle is an **Available**, **Schema-owning** Capell package in the **Capell Operations** product group. It ships as `capell-app/document-lifecycle` and extends these surfaces: admin, console.
+Document Lifecycle is an **Available**, **Schema-owning** Capell package in the **Capell Publishing** product group. It ships as `capell-app/document-lifecycle` and extends these surfaces: admin, console.
 
 Document Lifecycle tracks controlled documents as admin-managed records with version-labelled, content-hashed publications and acceptance history. Admin users can publish manual versions, matching Publishing Studio revisions can create publication records automatically, and acceptance records show which actor accepted which document version and when. The package also registers protected audit tables, a health diagnostic, and an authenticated Customer Portal feed for account self-service history.
 
@@ -14,7 +14,7 @@ Status details:
 
 - Status: Available
 - Tier: premium
-- Bundle: operations
+- Bundle: publishing
 - Composer package: `capell-app/document-lifecycle`
 - Namespace: `Capell\DocumentLifecycle`
 - Theme key: not applicable
