@@ -35,6 +35,8 @@ it('publishes controlled documents with stable content hashes', function (): voi
         versionLabel: '2026-05-08',
     );
 
+    $latestPublication = ResolveLatestDocumentPublicationAction::run('terms');
+
     expect($first)->toBeInstanceOf(DocumentPublication::class)
         ->and($first->content_hash)->toHaveLength(64)
         ->and($first->metadata)->toBeInstanceOf(DocumentPublicationMetadataData::class)
@@ -43,7 +45,7 @@ it('publishes controlled documents with stable content hashes', function (): voi
         ->and($second->content_hash)->toHaveLength(64)
         ->and($second->content_hash)->not->toBe($first->content_hash)
         ->and($document->refresh()->status)->toBe(DocumentStatusEnum::Active)
-        ->and(ResolveLatestDocumentPublicationAction::run('terms')->is($second))->toBeTrue();
+        ->and($latestPublication?->is($second))->toBeTrue();
 
     $rawMetadata = DocumentPublication::query()
         ->whereKey($first->getKey())

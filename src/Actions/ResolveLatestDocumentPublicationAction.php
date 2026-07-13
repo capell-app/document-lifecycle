@@ -9,6 +9,9 @@ use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Builder;
 use Lorisleiva\Actions\Concerns\AsAction;
 
+/**
+ * @method static ?DocumentPublication run(string $documentKey)
+ */
 final class ResolveLatestDocumentPublicationAction
 {
     use AsAction;

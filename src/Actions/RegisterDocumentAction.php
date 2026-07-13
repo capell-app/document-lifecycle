@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 
+/**
+ * @method static Document run(string $key, string $title, ?Model $documentable = null, DocumentStatusEnum $status = DocumentStatusEnum::Draft, array<string, mixed> $metadata = [])
+ */
 final class RegisterDocumentAction
 {
     use AsAction;

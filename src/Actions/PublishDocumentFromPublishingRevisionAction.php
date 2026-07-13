@@ -10,6 +10,7 @@ use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Lorisleiva\Actions\Concerns\AsAction;
+use UnexpectedValueException;
 
 final class PublishDocumentFromPublishingRevisionAction
 {
@@ -21,6 +22,13 @@ final class PublishDocumentFromPublishingRevisionAction
             return null;
         }
 
+        if (array_filter(array_keys($revision->after_payload), static fn (mixed $key): bool => ! is_string($key)) !== []) {
+            throw new UnexpectedValueException('Publishing revision payload keys must be strings.');
+        }
+
+        /** @var array<string, mixed> $content */
+        $content = $revision->after_payload;
+
         $document = $this->documentForRevision($revision);
 
         if (! $document instanceof Document) {
@@ -31,7 +39,7 @@ final class PublishDocumentFromPublishingRevisionAction
 
         return PublishDocumentAction::run(
             document: $document->refresh(),
-            content: $revision->after_payload,
+            content: $content,
             publishedRevision: $revision,
             publishedActor: $revision->actor instanceof Model ? $revision->actor : null,
             publishedAt: $revision->created_at,
