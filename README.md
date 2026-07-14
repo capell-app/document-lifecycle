@@ -6,9 +6,11 @@
 
 Document Lifecycle is an **Available**, **Schema-owning** Capell package in the **Capell Publishing** product group. It ships as `capell-app/document-lifecycle` and extends these surfaces: admin, console.
 
-Document Lifecycle tracks controlled documents as admin-managed records with version-labelled, content-hashed publications and acceptance history. Admin users can publish manual versions, matching Publishing Studio revisions can create publication records automatically, and acceptance records show which actor accepted which document version and when. The package also registers protected audit tables, a health diagnostic, and an authenticated Customer Portal feed for account self-service history.
+Document Lifecycle records controlled documents, immutable versioned publications with content hashes, and the acceptance history for each published version.
 
-After install, admins get package-owned management or reporting surfaces inside Capell.
+Administrators manage document status, publications, review dates, and acceptances, while an optional Customer Portal contribution exposes relevant document history to signed-in customers.
+
+Evidence: [`capell.json`](capell.json), [`src/Models/Document.php`](src/Models/Document.php), [`src/Models/DocumentPublication.php`](src/Models/DocumentPublication.php), [`src/Models/DocumentAcceptance.php`](src/Models/DocumentAcceptance.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`docs/screenshots.json`](docs/screenshots.json), [`src/Filament/Resources/Documents/DocumentResource.php`](src/Filament/Resources/Documents/DocumentResource.php), [`tests/Feature/CustomerPortalDocumentFeedTest.php`](tests/Feature/CustomerPortalDocumentFeedTest.php).
 
 Status details:
 
@@ -21,9 +23,11 @@ Status details:
 
 ## Why It Matters
 
-**For developers:** The package gives developers package-owned service providers, Actions, Data objects, models, and Filament classes instead of pushing this behaviour into core or application code.
+**For developers:** Publication, hashing, acceptance, and re-acceptance rules are implemented as Actions, with Publishing Studio and Customer Portal integrations registered at package boundaries.
 
-**For teams:** Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.
+**For teams:** Compliance teams can show which version was published, who accepted it, and when a changed document requires acceptance again.
+
+Evidence: [`src/Actions/PublishDocumentAction.php`](src/Actions/PublishDocumentAction.php), [`src/Actions/PublishDocumentFromPublishingRevisionAction.php`](src/Actions/PublishDocumentFromPublishingRevisionAction.php), [`src/Actions/RequiresDocumentReAcceptanceAction.php`](src/Actions/RequiresDocumentReAcceptanceAction.php), [`src/Providers/DocumentLifecycleServiceProvider.php`](src/Providers/DocumentLifecycleServiceProvider.php), [`docs/admin-guide.md`](docs/admin-guide.md), [`tests/Feature/DocumentPublicationTest.php`](tests/Feature/DocumentPublicationTest.php), [`tests/Feature/RecordDocumentAcceptanceTest.php`](tests/Feature/RecordDocumentAcceptanceTest.php), [`src/Actions/BuildDocumentAcceptanceCertificateAction.php`](src/Actions/BuildDocumentAcceptanceCertificateAction.php).
 
 ## Screens And Workflow
 
@@ -51,6 +55,7 @@ Screenshot contract: `docs/screenshots.json`.
 - Actions: `ArchiveDocumentAction`, `ArchiveExpiredDocumentsAction`, `BuildDocumentAcceptanceCertificateAction`, `BuildDocumentAcceptanceEvidenceCsvAction`, `BuildDocumentLifecycleHealthReportAction`, `BuildDocumentPublicationDiffAction`, `BuildOutstandingDocumentAcceptancesCsvAction`, `ComputeDocumentContentHashAction`, `PublishDocumentAction`, `PublishDocumentFromPublishingRevisionAction`, `RecordDocumentAcceptanceAction`, `RegisterDocumentAction`, `and 3 more`.
 - Data objects: `DocumentLifecycleHealthReportData`, `DocumentPublicationMetadataData`.
 - Command signatures: `capell:document-lifecycle:archive-expired`.
+- Scheduled commands: `capell:document-lifecycle:archive-expired (daily)`.
 - Console command classes: `ArchiveExpiredDocumentsCommand`.
 - Manifest contributions: `admin-resource: Capell\DocumentLifecycle\Manifest\DocumentResourceContribution`, `migration: Capell\DocumentLifecycle\Manifest\DocumentLifecycleMigrationsContribution`, `model: Capell\DocumentLifecycle\Manifest\DocumentLifecycleModelsContribution`, `scheduled-job: Capell\DocumentLifecycle\Manifest\DocumentLifecycleRetentionScheduleContribution`.
 - Health checks: `Capell\DocumentLifecycle\Health\DocumentLifecycleHealthCheck`.
@@ -61,24 +66,27 @@ Screenshot contract: `docs/screenshots.json`.
 - Models: `Document`, `DocumentAcceptance`, `DocumentPublication`.
 - Migration files: `2026_05_10_190868_01_create_document_lifecycle_documents_table.php`, `2026_05_10_190868_02_create_document_lifecycle_publications_table.php`, `2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`, `2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: Docs gap unless the package has an explicit pruning command, retention setting, or tested cascade path.
+- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; no timed pruning or retention schedule is declared in `capell.json`.
 
 ## Install Impact
 
-- Admin navigation: adds package-owned Filament classes when registered.
+- Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/publishing-studio`.
+- Admin navigation: declares `admin-resource: DocumentResourceContribution`; each Filament page or resource controls its own navigation visibility.
+- Admin/editor extensions: none declared.
 - Permissions: `ViewAny:Document`, `View:Document`, `Create:Document`, `Update:Document`, `Delete:Document`, `DeleteAny:Document`, `Restore:Document`, `ForceDelete:Document`, `Replicate:Document`, `Reorder:Document`.
-- Public routes: none detected in package route files.
+- Public routes: none declared.
 - Database changes: package migrations are declared.
+- Config: no package config files.
 - Settings: no package settings declared.
-- Queues or schedules: none detected in standard package paths.
+- Queues or schedules: scheduled commands `capell:document-lifecycle:archive-expired (daily)`.
 - Cache tags: none declared.
 - Commands: `capell:document-lifecycle:archive-expired`.
 
 ## Common Pitfalls
 
+- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/publishing-studio`.
 - Run migrations before opening package resources or public routes.
-- Run package commands from the host app; in this repository use `vendor/bin/pest` for package tests.
-- Keep `composer.json`, `composer.local.json`, `capell.json`, docs, screenshots, and tests aligned when the package surface changes.
+- Register the host scheduler so these declared commands run at their documented frequencies: `capell:document-lifecycle:archive-expired (daily)`.
 
 ## Troubleshooting
 
@@ -86,18 +94,20 @@ Screenshot contract: `docs/screenshots.json`.
 | --- | --- | --- | --- |
 | Package surface is missing after install | Provider or manifest is not loaded | Confirm `capell.json`, package `composer.json`, and provider registration | Reinstall the package, refresh Composer autoload, and clear host caches |
 | Admin screen or command fails on missing table | Package migrations have not run | Check the tables listed in `Data Model` | Run host migrations and rerun the focused package test |
-| Background work does not run | Queue worker or scheduled command is not active | Check package jobs, commands, and host scheduler configuration | Start the queue or scheduler, then run the focused command or package test |
+| Background work does not run | Queue worker or declared schedule is not active | Check the jobs and scheduled commands listed in `Technical Shape` | Start the queue worker or host scheduler, then run the focused command or package test |
 
 ## Quick Start
 
 1. Install the package: `composer require capell-app/document-lifecycle`.
 2. Run the required setup: `php artisan migrate`.
-3. Open the related Capell admin surface and verify Document Lifecycle appears.
+3. Open the Controlled documents index and confirm the admin workflow loads.
 
 ## Next Steps
 
 - [Package docs](docs/README.md)
 - [Overview](docs/overview.md)
+- [Admin guide](docs/admin-guide.md)
+- [Troubleshooting](#troubleshooting)
 - [Screenshot contract](docs/screenshots.json)
 - [Marketplace assets](docs/assets/marketplace/)
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)

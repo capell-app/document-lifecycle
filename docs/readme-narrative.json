@@ -1,0 +1,40 @@
+{
+    "whatThisPluginAdds": {
+        "text": "Document Lifecycle records controlled documents, immutable versioned publications with content hashes, and the acceptance history for each published version.",
+        "evidence": [
+            "capell.json",
+            "src/Models/Document.php",
+            "src/Models/DocumentPublication.php",
+            "src/Models/DocumentAcceptance.php"
+        ]
+    },
+    "surfaceOutcome": {
+        "text": "Administrators manage document status, publications, review dates, and acceptances, while an optional Customer Portal contribution exposes relevant document history to signed-in customers.",
+        "evidence": [
+            "docs/overview.admin.md",
+            "docs/screenshots.json",
+            "src/Filament/Resources/Documents/DocumentResource.php",
+            "tests/Feature/CustomerPortalDocumentFeedTest.php"
+        ]
+    },
+    "whyItMatters": {
+        "developers": {
+            "text": "Publication, hashing, acceptance, and re-acceptance rules are implemented as Actions, with Publishing Studio and Customer Portal integrations registered at package boundaries.",
+            "evidence": [
+                "src/Actions/PublishDocumentAction.php",
+                "src/Actions/PublishDocumentFromPublishingRevisionAction.php",
+                "src/Actions/RequiresDocumentReAcceptanceAction.php",
+                "src/Providers/DocumentLifecycleServiceProvider.php"
+            ]
+        },
+        "teams": {
+            "text": "Compliance teams can show which version was published, who accepted it, and when a changed document requires acceptance again.",
+            "evidence": [
+                "docs/admin-guide.md",
+                "tests/Feature/DocumentPublicationTest.php",
+                "tests/Feature/RecordDocumentAcceptanceTest.php",
+                "src/Actions/BuildDocumentAcceptanceCertificateAction.php"
+            ]
+        }
+    }
+}
