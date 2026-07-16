@@ -6,11 +6,13 @@ namespace Capell\DocumentLifecycle\Actions;
 
 use Illuminate\Database\Eloquent\Model;
 use JsonException;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class ComputeDocumentContentHashAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @param  array<string, mixed>|string|Model  $content

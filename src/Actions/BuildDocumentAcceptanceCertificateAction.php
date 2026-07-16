@@ -8,14 +8,16 @@ use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Model;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static string run(DocumentAcceptance $acceptance)
  */
 final class BuildDocumentAcceptanceCertificateAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(DocumentAcceptance $acceptance): string
     {

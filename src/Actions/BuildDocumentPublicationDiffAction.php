@@ -7,14 +7,16 @@ namespace Capell\DocumentLifecycle\Actions;
 use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Model;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static string run(DocumentPublication $publication)
  */
 final class BuildDocumentPublicationDiffAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(DocumentPublication $publication): string
     {

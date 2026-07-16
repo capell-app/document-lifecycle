@@ -9,14 +9,16 @@ use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static string run(Document $document, DocumentPublication|null $publication = null)
  */
 final class BuildDocumentAcceptanceEvidenceCsvAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(Document $document, ?DocumentPublication $publication = null): string
     {

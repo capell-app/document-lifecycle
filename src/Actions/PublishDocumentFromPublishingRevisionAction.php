@@ -9,12 +9,14 @@ use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use UnexpectedValueException;
 
 final class PublishDocumentFromPublishingRevisionAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(PublishingRevision $revision): ?DocumentPublication
     {

@@ -7,11 +7,13 @@ namespace Capell\DocumentLifecycle\Actions;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class RestoreDocumentAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(Document $document): Document
     {

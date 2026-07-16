@@ -7,14 +7,16 @@ namespace Capell\DocumentLifecycle\Actions;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Capell\DocumentLifecycle\Models\Document;
 use Carbon\CarbonInterface;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static int run(CarbonInterface|null $now = null)
  */
 final class ArchiveExpiredDocumentsAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(?CarbonInterface $now = null): int
     {

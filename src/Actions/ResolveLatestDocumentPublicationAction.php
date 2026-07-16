@@ -7,14 +7,16 @@ namespace Capell\DocumentLifecycle\Actions;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Database\Eloquent\Builder;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static ?DocumentPublication run(string $documentKey)
  */
 final class ResolveLatestDocumentPublicationAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(string $documentKey): ?DocumentPublication
     {

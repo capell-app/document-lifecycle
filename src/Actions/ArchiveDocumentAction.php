@@ -6,11 +6,13 @@ namespace Capell\DocumentLifecycle\Actions;
 
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Capell\DocumentLifecycle\Models\Document;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class ArchiveDocumentAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(Document $document): Document
     {

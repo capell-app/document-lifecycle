@@ -16,14 +16,16 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static DocumentPublication run(Document $document, array<string, mixed>|string|Model $content, ?PublishingRevision $publishedRevision = null, ?string $versionLabel = null, ?Model $publishedActor = null, ?CarbonInterface $publishedAt = null, array<string, mixed> $metadata = [])
  */
 final class PublishDocumentAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @param  array<string, mixed>|string|Model  $content

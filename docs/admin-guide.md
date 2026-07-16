@@ -6,15 +6,15 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 ### How to add and version a document
 
-1. Go to **Controlled documents**.
-2. Add a document and upload its file.
-3. When it changes, upload a new version. The old one stays in **All versions**.
+1. Go to **Workflow > Controlled documents**.
+2. Add a document with a stable key, title, status, metadata, and any review or expiry dates.
+3. Use **Publish version** on the document to add the version label, immutable text content, and an optional admin note. Earlier publications remain in **Publications**.
 
 ![Review controlled documents and see which policy or legal records have published versions.](screenshots/controlled-documents-index.png)
 
 ### How to update a document's details
 
-1. Open a document from **Controlled documents**.
+1. Open a document from **Workflow > Controlled documents**.
 2. Change its title, lifecycle status, or other details. The key field stays fixed so links keep working.
 3. Save your changes.
 
@@ -24,17 +24,17 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 1. Open the document.
 2. Set its review date and **Expires** date.
-3. Save. You will be reminded before it expires.
+3. Save. Expired documents are handled by the scheduled archive process; use your normal review process to act before that date.
 
 ### How to send a document for approval
 
-1. Open the document.
-2. Send it for approval to the right person.
-3. Track its approval status.
+1. Open the document and use **Publish version** to record the approved content, version label, and an optional approval note.
+2. This resource does not route approval tasks or track approver status. Run the review and approval process through your organisation's workflow before publishing.
+3. Use **Publications** to confirm the immutable version and its publish time.
 
 ### How to check published versions
 
-1. Open a document and go to its publications.
+1. Open a document and go to **Publications**.
 2. Each published version is locked and kept on record, with its own hash, revision reference, and publish time.
 3. Use this list when you need to confirm exactly what was published and when.
 
@@ -42,7 +42,7 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 ### How to track acceptances
 
-1. Open the document's acceptances.
+1. Open the document's **Acceptances** tab.
 2. See who has accepted the current version.
 3. Use **Export evidence CSV** if you need a record.
 
@@ -75,14 +75,14 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 | Role           | First useful screen                             |
 | -------------- | ----------------------------------------------- |
-| Document owner | **Controlled documents**: version and set dates |
+| Document owner | **Workflow > Controlled documents**: publish versions and set dates |
 | Site owner     | Acceptances and evidence exports                |
 
 ## Troubleshooting for editors
 
 | What you see                            | What it means                                                | What to do                                                                          |
 | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| A document expired without warning      | Its expiry date wasn't set                                   | Open it and set the **Expires** date                                                |
+| A document expired or was archived      | Its **Expires** date passed and the scheduled archive process ran | Restore it if appropriate, then review the expiry date and status                |
 | People are using an old version         | The new version wasn't published, or acceptances are pending | Confirm the current version and chase outstanding acceptances                       |
 | I can't prove someone accepted a policy | Acceptance wasn't recorded                                   | Use **Export evidence CSV** for recorded acceptances; ensure acceptance is required |
 | A retired document still shows          | It wasn't archived                                           | Open it and **Archive document**                                                    |

@@ -13,11 +13,13 @@ use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class BuildDocumentLifecycleHealthReportAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @var list<string>

@@ -9,14 +9,16 @@ use Capell\DocumentLifecycle\Models\Document;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static Document run(string $key, string $title, ?Model $documentable = null, DocumentStatusEnum $status = DocumentStatusEnum::Draft, array<string, mixed> $metadata = [])
  */
 final class RegisterDocumentAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @param  array<string, mixed>  $metadata

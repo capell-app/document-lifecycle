@@ -1,27 +1,26 @@
 ## What it does for you
 
-Document Lifecycle manages controlled documents: things like policies and procedures that have versions, review dates, and approvals. You track each document's version, get reminded before it expires, send it for approval, and keep evidence of who accepted it.
+Document Lifecycle manages controlled documents such as policies and procedures. You register document metadata, publish immutable text versions, set review and expiry dates, and keep evidence of recorded acceptances.
 
 ## Your screens
 
 - **Controlled documents**: your managed documents and their status.
-- **All versions**: the version history of a document.
+- **Publications**: the immutable version history of a document.
 - **Acceptances**: who has accepted a document.
 
 ## What you can do
 
-- Upload and version a document.
+- Register a document and publish a versioned text record.
 - Set review and expiry dates.
-- Send a document for approval.
 - Track who has accepted it.
 - Archive a document when it is retired.
 
 ## Where to find it
 
-Go to **Document Lifecycle** in the admin to manage controlled documents.
+Go to **Workflow > Controlled documents** in the admin to manage controlled documents.
 
 ## Good to know
 
 - Track a document's **version** and review date in one place.
-- Get reminded before a document **expires**.
+- Expired documents are handled by the scheduled archive process.
 - Keep evidence of who accepted each version.
