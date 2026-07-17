@@ -6,10 +6,10 @@ Start at the [package README](../README.md) when deciding whether to install thi
 
 ## Guides
 
-| Doc                     | Use it for                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| [Admin Guide](admin-guide.md) | Manage controlled documents and publication evidence.                       |
-| [Overview](overview.md) | Package boundary, runtime surfaces, install notes, and first troubleshooting path. |
+| Doc                           | Use it for                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| [Admin Guide](admin-guide.md) | Manage controlled documents and publication evidence.                              |
+| [Overview](overview.md)       | Package boundary, runtime surfaces, install notes, and first troubleshooting path. |
 
 ## Next
 

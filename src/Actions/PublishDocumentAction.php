@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -43,9 +42,6 @@ final class PublishDocumentAction
         $publishedAt ??= now();
         $versionLabel ??= $this->versionLabel($publishedRevision, $publishedAt);
         $contentHash = ComputeDocumentContentHashAction::run($content);
-        if (! is_string($contentHash)) {
-            throw new LogicException('Document content hashing must return a string.');
-        }
         $publicationMetadata = $this->publicationMetadata($content, $metadata);
 
         return DB::transaction(function () use ($document, $publishedRevision, $versionLabel, $publishedActor, $publishedAt, $publicationMetadata, $contentHash): DocumentPublication {

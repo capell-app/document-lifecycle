@@ -7,6 +7,7 @@ use Capell\DocumentLifecycle\Actions\RecordDocumentAcceptanceAction;
 use Capell\DocumentLifecycle\Actions\RegisterDocumentAction;
 use Capell\Tests\Fixtures\Models\User;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Assert;
 
 require_once dirname(__DIR__) . '/DocumentLifecycleTestCase.php';
 
@@ -29,6 +30,11 @@ it('records acceptance against the latest published document metadata', function
         ipAddress: '198.51.100.24',
         userAgent: 'Capell Acceptance Test/1.0',
     );
+    $acceptor = $acceptance->acceptor;
+    $subject = $acceptance->subject;
+
+    Assert::assertInstanceOf(User::class, $acceptor);
+    Assert::assertInstanceOf(User::class, $subject);
 
     expect($acceptance->document_key)->toBe('terms')
         ->and($acceptance->document_version)->toBe('2026-05-08')
@@ -38,8 +44,8 @@ it('records acceptance against the latest published document metadata', function
         ->and($acceptance->legal_bundle_version)->toBe('2026-05-07.1')
         ->and($acceptance->legal_bundle_hash)->toBe(str_repeat('a', 64))
         ->and($acceptance->legal_document_versions)->toBe(['terms' => 'fallback'])
-        ->and($acceptance->acceptor->is($user))->toBeTrue()
-        ->and($acceptance->subject->is($user))->toBeTrue()
+        ->and($acceptor->is($user))->toBeTrue()
+        ->and($subject->is($user))->toBeTrue()
         ->and($acceptance->context)->toBe('registration')
         ->and($acceptance->metadata)->toBe(['flow' => 'fortify'])
         ->and($acceptance->ip_hash)->toBe(hash('sha256', config('app.key') . ':198.51.100.24'))

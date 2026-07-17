@@ -73,16 +73,16 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 ### Who does what
 
-| Role           | First useful screen                             |
-| -------------- | ----------------------------------------------- |
+| Role           | First useful screen                                                 |
+| -------------- | ------------------------------------------------------------------- |
 | Document owner | **Workflow > Controlled documents**: publish versions and set dates |
-| Site owner     | Acceptances and evidence exports                |
+| Site owner     | Acceptances and evidence exports                                    |
 
 ## Troubleshooting for editors
 
-| What you see                            | What it means                                                | What to do                                                                          |
-| --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| A document expired or was archived      | Its **Expires** date passed and the scheduled archive process ran | Restore it if appropriate, then review the expiry date and status                |
-| People are using an old version         | The new version wasn't published, or acceptances are pending | Confirm the current version and chase outstanding acceptances                       |
-| I can't prove someone accepted a policy | Acceptance wasn't recorded                                   | Use **Export evidence CSV** for recorded acceptances; ensure acceptance is required |
-| A retired document still shows          | It wasn't archived                                           | Open it and **Archive document**                                                    |
+| What you see                            | What it means                                                     | What to do                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A document expired or was archived      | Its **Expires** date passed and the scheduled archive process ran | Restore it if appropriate, then review the expiry date and status                   |
+| People are using an old version         | The new version wasn't published, or acceptances are pending      | Confirm the current version and chase outstanding acceptances                       |
+| I can't prove someone accepted a policy | Acceptance wasn't recorded                                        | Use **Export evidence CSV** for recorded acceptances; ensure acceptance is required |
+| A retired document still shows          | It wasn't archived                                                | Open it and **Archive document**                                                    |
