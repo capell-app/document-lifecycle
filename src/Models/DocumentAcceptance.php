@@ -20,7 +20,7 @@ use Override;
  * @property string|null $acceptor_type
  * @property int|null $acceptor_id
  * @property string|null $subject_type
- * @property int|null $subject_id
+ * @property int|string|null $subject_id
  * @property string $document_key
  * @property string $document_version
  * @property int|null $document_publication_id

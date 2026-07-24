@@ -12,6 +12,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 require_once dirname(__DIR__) . '/DocumentLifecycleTestCase.php';
 
@@ -57,6 +58,22 @@ it('adopts existing legal acceptance rows through the package model', function (
         ->and($acceptance->document_version)->toBe('2026-05-07')
         ->and($acceptance->document_publication_id)->toBeNull()
         ->and($acceptance->document_hash)->toBeNull();
+});
+
+it('records string identifiers for polymorphic acceptance subjects', function (): void {
+    $subjectId = (string) Str::ulid();
+
+    DB::table('legal_acceptances')->insert([
+        'subject_type' => 'marketplace_checkout_contract',
+        'subject_id' => $subjectId,
+        'document_key' => 'package_terms',
+        'document_version' => '2026-07-23',
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    expect(DocumentAcceptance::query()->sole()->subject_id)->toBe($subjectId);
 });
 
 it('extends a pre-existing legal acceptances table without replacing it', function (): void {
