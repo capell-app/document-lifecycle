@@ -60,7 +60,7 @@ function documentLifecycleManifestList(array $manifest, string $key): array
 
     foreach ($items as $item) {
         if (is_array($item)) {
-            $list[] = $item;
+            $list[] = capell_string_keyed_array($item);
         }
     }
 
