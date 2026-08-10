@@ -14,6 +14,8 @@ use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 it('registers accepted documents as portal self service items', function (): void {
     $portalAccount = PortalAccount::query()->create([
@@ -84,7 +86,7 @@ it('declares customer portal document feed metadata in the document lifecycle ma
 
 function createCustomerPortalDocumentSite(): int
 {
-    return (int) DB::table('sites')->insertGetId([
+    $attributes = [
         'name' => 'Document Portal Site',
         'blueprint_id' => Blueprint::factory()->site()->create()->getKey(),
         'theme_id' => Theme::factory()->create([
@@ -93,5 +95,11 @@ function createCustomerPortalDocumentSite(): int
         'language_id' => Language::factory()->english()->create()->getKey(),
         'default' => true,
         'status' => true,
-    ]);
+    ];
+
+    if (Schema::hasColumn('sites', 'uuid')) {
+        $attributes['uuid'] = (string) Str::uuid();
+    }
+
+    return (int) DB::table('sites')->insertGetId($attributes);
 }

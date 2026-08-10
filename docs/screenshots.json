@@ -122,6 +122,28 @@
             "url": "/screenshot-fixtures/document-lifecycle/controlled-document-portal-feed",
             "waitFor": ".document-lifecycle",
             "colorSchemes": ["light"]
+        },
+        {
+            "id": "document-lifecycle-admin-sidebar-menu-open",
+            "title": "Controlled documents index with admin sidebar menu open.",
+            "package": "document-lifecycle",
+            "surface": "admin",
+            "targetType": "admin-resource",
+            "target": "DocumentResource:index",
+            "required": false,
+            "notes": "Capture with at least one active document and one draft or archived document so status badges and publication counts are visible. Capture this same admin surface with the fully collapsible sidebar opened.",
+            "screenshotPath": "packages/document-lifecycle/docs/screenshots/document-lifecycle-admin-sidebar-menu-open.png",
+            "useCase": "An administrator reviews controlled documents and sees which policy or legal records have published versions.",
+            "scenario": "admin-index",
+            "url": "/screenshot-fixtures/document-lifecycle/controlled-documents-index",
+            "waitFor": ".document-lifecycle",
+            "colorSchemes": ["light"],
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": ".fi-topbar-open-collapse-sidebar-btn"
+                }
+            ]
         }
     ]
 }
