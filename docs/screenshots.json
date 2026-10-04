@@ -13,12 +13,12 @@
             "targetType": "admin-resource",
             "target": "DocumentResource:index",
             "required": true,
-            "notes": "Capture with at least one active document and one draft or archived document so status badges and publication counts are visible.",
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-documents-index.png",
             "useCase": "An administrator reviews controlled documents and sees which policy or legal records have published versions.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-documents-index",
-            "waitFor": ".document-lifecycle",
+            "url": "/admin/document-lifecycle/documents",
+            "waitFor": ".fi-ta tbody tr",
             "colorSchemes": ["light"]
         },
         {
@@ -29,12 +29,12 @@
             "targetType": "admin-resource",
             "target": "DocumentResource:edit",
             "required": true,
-            "notes": "Requires a seeded Document record. The key field is disabled; title, status, metadata, and relation manager tabs should be visible.",
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-edit.png",
             "useCase": "An administrator updates the title, lifecycle status, or metadata for a controlled document.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-edit",
-            "waitFor": ".document-lifecycle",
+            "url": "/screenshot-fixtures/document-lifecycle/document",
+            "waitFor": "form",
             "colorSchemes": ["light"]
         },
         {
@@ -45,15 +45,22 @@
             "targetType": "admin-relation-manager",
             "target": "PublicationsRelationManager",
             "required": true,
-            "notes": "Requires at least one DocumentPublication, ideally one created from a Publishing Studio revision so published_revision_id is populated.",
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-publications.png",
             "useCase": "A compliance reviewer checks immutable publication versions, hashes, revision IDs, and publish timestamps for a document.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-publications",
-            "waitFor": ".document-lifecycle",
+            "url": "/screenshot-fixtures/document-lifecycle/document",
+            "waitFor": ".fi-ta:has-text(\"v1.0\")",
             "colorSchemes": ["light"],
             "covers": [
                 "packages/document-lifecycle/src/Filament/Resources/Documents/RelationManagers/PublicationsRelationManager.php"
+            ],
+            "beforeWait": [
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".fi-ta:has-text(\"v1.0\")",
+                    "block": "start"
+                }
             ]
         },
         {
@@ -64,15 +71,30 @@
             "targetType": "admin-relation-manager",
             "target": "AcceptancesRelationManager",
             "required": true,
-            "notes": "Requires seeded DocumentAcceptance rows linked to the controlled document. Include at least one context such as registration or account_update.",
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-acceptances.png",
             "useCase": "A compliance reviewer confirms which version a user or workflow accepted and when that acceptance was recorded.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-acceptances",
-            "waitFor": ".document-lifecycle",
+            "url": "/screenshot-fixtures/document-lifecycle/document",
+            "waitFor": ".fi-ta-row:has-text(\"Workshop registration\")",
             "colorSchemes": ["light"],
             "covers": [
                 "packages/document-lifecycle/src/Filament/Resources/Documents/RelationManagers/AcceptancesRelationManager.php"
+            ],
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": ".fi-tabs-item:has-text(\"Acceptances\")"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".fi-ta-row:has-text(\"Workshop registration\")"
+                },
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".fi-resource-relation-manager:has(.fi-ta-row:has-text(\"Workshop registration\"))",
+                    "block": "start"
+                }
             ]
         },
         {
@@ -83,29 +105,19 @@
             "targetType": "admin-action",
             "target": "DocumentResource:publish",
             "required": false,
-            "notes": "Capture the manual publication action or review state with version label, content hash, source revision, and publish confirmation visible.",
+            "notes": "Open the real Publish version action modal; do not publish.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-publish-action.png",
             "useCase": "A compliance admin reviews the immutable publication details before releasing a controlled document version.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-publish-action",
-            "waitFor": ".document-lifecycle",
-            "colorSchemes": ["light"]
-        },
-        {
-            "id": "controlled-document-acceptance-certificate",
-            "title": "Document acceptance certificate.",
-            "package": "document-lifecycle",
-            "surface": "admin",
-            "targetType": "admin-workflow",
-            "target": "BuildDocumentAcceptanceCertificateAction",
-            "required": false,
-            "notes": "Capture an acceptance evidence/certificate state showing accepted version, actor, context, timestamp, and document hash.",
-            "screenshotPath": "packages/document-lifecycle/docs/screenshots/controlled-document-acceptance-certificate.png",
-            "useCase": "A reviewer proves which document version was accepted during a compliance workflow.",
-            "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-document-acceptance-certificate",
-            "waitFor": ".document-lifecycle",
-            "colorSchemes": ["light"]
+            "url": "/admin/document-lifecycle/documents",
+            "waitFor": "[role=\"dialog\"].fi-modal-open",
+            "colorSchemes": ["light"],
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": ".fi-ta-row:has-text(\"Studio privacy notice\") button[wire\\:click*=\"publish_version\"]"
+                }
+            ]
         },
         {
             "id": "controlled-document-portal-feed",
@@ -131,19 +143,26 @@
             "targetType": "admin-resource",
             "target": "DocumentResource:index",
             "required": false,
-            "notes": "Capture with at least one active document and one draft or archived document so status badges and publication counts are visible. Capture this same admin surface with the fully collapsible sidebar opened.",
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
             "screenshotPath": "packages/document-lifecycle/docs/screenshots/document-lifecycle-admin-sidebar-menu-open.png",
             "useCase": "An administrator reviews controlled documents and sees which policy or legal records have published versions.",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/document-lifecycle/controlled-documents-index",
-            "waitFor": ".document-lifecycle",
+            "url": "/admin/document-lifecycle/documents",
+            "waitFor": ".fi-ta tbody tr",
             "colorSchemes": ["light"],
             "beforeWait": [
                 {
                     "type": "click",
                     "selector": ".fi-topbar-open-collapse-sidebar-btn"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".fi-sidebar.fi-sidebar-open"
                 }
             ]
         }
+    ],
+    "fixtureCommands": [
+        "capell:screenshot-admin-fixture --package=document-lifecycle"
     ]
 }

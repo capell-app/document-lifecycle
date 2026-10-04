@@ -10,8 +10,6 @@ Document Lifecycle records controlled documents, immutable versioned publication
 
 Administrators manage document status, publications, review dates, and acceptances, while an optional Customer Portal contribution exposes relevant document history to signed-in customers.
 
-Evidence: [`capell.json`](capell.json), [`src/Models/Document.php`](src/Models/Document.php), [`src/Models/DocumentPublication.php`](src/Models/DocumentPublication.php), [`src/Models/DocumentAcceptance.php`](src/Models/DocumentAcceptance.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`docs/screenshots.json`](docs/screenshots.json), [`src/Filament/Resources/Documents/DocumentResource.php`](src/Filament/Resources/Documents/DocumentResource.php), [`tests/Feature/CustomerPortalDocumentFeedTest.php`](tests/Feature/CustomerPortalDocumentFeedTest.php).
-
 Status details:
 
 - Status: Available
@@ -27,8 +25,6 @@ Status details:
 
 **For teams:** Compliance teams can show which version was published, who accepted it, and when a changed document requires acceptance again.
 
-Evidence: [`src/Actions/PublishDocumentAction.php`](src/Actions/PublishDocumentAction.php), [`src/Actions/PublishDocumentFromPublishingRevisionAction.php`](src/Actions/PublishDocumentFromPublishingRevisionAction.php), [`src/Actions/RequiresDocumentReAcceptanceAction.php`](src/Actions/RequiresDocumentReAcceptanceAction.php), [`src/Providers/DocumentLifecycleServiceProvider.php`](src/Providers/DocumentLifecycleServiceProvider.php), [`docs/admin-guide.md`](docs/admin-guide.md), [`tests/Feature/DocumentPublicationTest.php`](tests/Feature/DocumentPublicationTest.php), [`tests/Feature/RecordDocumentAcceptanceTest.php`](tests/Feature/RecordDocumentAcceptanceTest.php), [`src/Actions/BuildDocumentAcceptanceCertificateAction.php`](src/Actions/BuildDocumentAcceptanceCertificateAction.php).
-
 ## Screens And Workflow
 
 Screenshot contract: `docs/screenshots.json`.
@@ -42,7 +38,6 @@ Screenshot contract: `docs/screenshots.json`.
 - Document publications relation manager (admin, required evidence).
 - Document acceptances relation manager (admin, required evidence).
 - Controlled document publish action (admin, supplementary evidence).
-- Document acceptance certificate (admin, supplementary evidence).
 - Controlled documents customer portal feed (frontend, supplementary evidence).
 - Controlled documents index with admin sidebar menu open (admin, supplementary evidence).
 
@@ -59,6 +54,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `packages/document-lifecycle/database/migrations/2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`
 - `packages/document-lifecycle/database/migrations/2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`
 - `packages/document-lifecycle/database/migrations/2026_07_23_150000_expand_legal_acceptance_subject_ids.php`
+- `packages/document-lifecycle/database/migrations/2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle.php`
 
 ### Models
 
@@ -130,7 +126,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 - Required tables: `document_lifecycle_documents`, `document_lifecycle_publications`, `legal_acceptances`.
 - Models: `Document`, `DocumentAcceptance`, `DocumentPublication`.
-- Migration files: `2026_05_10_190868_01_create_document_lifecycle_documents_table.php`, `2026_05_10_190868_02_create_document_lifecycle_publications_table.php`, `2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`, `2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`, `2026_07_23_150000_expand_legal_acceptance_subject_ids.php`.
+- Migration files: `2026_05_10_190868_01_create_document_lifecycle_documents_table.php`, `2026_05_10_190868_02_create_document_lifecycle_publications_table.php`, `2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`, `2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`, `2026_07_23_150000_expand_legal_acceptance_subject_ids.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; no timed pruning or retention schedule is declared in `capell.json`.
 
@@ -165,7 +161,7 @@ Screenshot contract: `docs/screenshots.json`.
 ## Quick Start
 
 1. Install the package: `composer require capell-app/document-lifecycle`.
-2. Open the package admin surface at `/screenshot-fixtures/document-lifecycle/controlled-documents-index` and confirm Document Lifecycle is available.
+2. Open the package admin surface at `/admin/document-lifecycle/documents` and confirm Document Lifecycle is available.
 
 ## Next Steps
 
@@ -179,6 +175,5 @@ Screenshot contract: `docs/screenshots.json`.
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
 - Related packages: [Publishing Studio](../publishing-studio/README.md), [Customer Portal](../customer-portal/README.md).
-- Focused tests: `vendor/bin/pest packages/document-lifecycle/tests --configuration=phpunit.xml`.
 
 <!-- prettier-ignore-end -->
