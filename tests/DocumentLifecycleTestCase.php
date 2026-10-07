@@ -8,7 +8,11 @@ use Capell\Admin\Providers\AdminServiceProvider;
 use Capell\Admin\Providers\Filament\AdminPanelProvider;
 use Capell\Core\Facades\CapellCore;
 use Capell\CustomerPortal\Providers\CustomerPortalServiceProvider;
+use Capell\DiscoveryFoundation\Providers\DiscoveryFoundationServiceProvider;
 use Capell\DocumentLifecycle\Providers\DocumentLifecycleServiceProvider;
+use Capell\HtmlCache\Providers\HtmlCacheServiceProvider;
+use Capell\MigrationAssistant\Providers\MigrationAssistantServiceProvider;
+use Capell\Navigation\Providers\NavigationServiceProvider;
 use Capell\PublishingStudio\Providers\PublishingStudioServiceProvider;
 use Capell\Tests\AbstractTestCase;
 use Illuminate\Foundation\Application;
@@ -44,6 +48,10 @@ abstract class DocumentLifecycleTestCase extends AbstractTestCase
             AdminServiceProvider::class,
             AdminPanelProvider::class,
             CustomerPortalServiceProvider::class,
+            DiscoveryFoundationServiceProvider::class,
+            HtmlCacheServiceProvider::class,
+            MigrationAssistantServiceProvider::class,
+            NavigationServiceProvider::class,
             PublishingStudioServiceProvider::class,
             DocumentLifecycleServiceProvider::class,
             LivewireServiceProvider::class,
@@ -60,6 +68,10 @@ abstract class DocumentLifecycleTestCase extends AbstractTestCase
 
         CapellCore::forcePackageInstalled(AdminServiceProvider::$packageName);
         CapellCore::forcePackageInstalled(CustomerPortalServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(DiscoveryFoundationServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(HtmlCacheServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(MigrationAssistantServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(NavigationServiceProvider::$packageName);
         CapellCore::forcePackageInstalled(PublishingStudioServiceProvider::$packageName);
         CapellCore::forcePackageInstalled(DocumentLifecycleServiceProvider::$packageName);
     }

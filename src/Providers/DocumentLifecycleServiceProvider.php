@@ -31,6 +31,8 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     public static string $packageName = 'capell-app/document-lifecycle';
 
+    private bool $adminResourcesRegistered = false;
+
     #[Override]
     public function configurePackage(Package $package): void
     {
@@ -56,41 +58,32 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 $this->registerAdminResources();
             }
         });
-
-        $this->app->booted(function (): void {
-            if (! $this->isPackageInstalled()) {
-                return;
-            }
-
-            $this
-                ->registerPolicies()
-                ->registerModels()
-                ->registerMorphMap()
-                ->registerProtectedTables()
-                ->registerCustomerPortalIntegrations()
-                ->registerPublishingRevisionListener();
-        });
-    }
-
-    #[Override]
-    public function packageBooted(): void
-    {
-        if (! $this->isPackageInstalled()) {
-            return;
-        }
-
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('capell:document-lifecycle:archive-expired')
-                ->daily()
-                ->withoutOverlapping()
-                ->onOneServer();
-        });
     }
 
     #[Override]
     protected function isPackageInstalled(): bool
     {
         return CapellCore::isPackageInstalled(self::$packageName);
+    }
+
+    #[Override]
+    protected function bootInstalledRuntime(): void
+    {
+        $this
+            ->registerAdminResources()
+            ->registerPolicies()
+            ->registerModels()
+            ->registerMorphMap()
+            ->registerProtectedTables()
+            ->registerCustomerPortalIntegrations()
+            ->registerPublishingRevisionListener();
+
+        $this->registerSchedule(static function (Schedule $schedule): void {
+            $schedule->command('capell:document-lifecycle:archive-expired')
+                ->daily()
+                ->withoutOverlapping()
+                ->onOneServer();
+        });
     }
 
     private function registerPolicies(): self
@@ -102,6 +95,10 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     private function registerAdminResources(): self
     {
+        if ($this->adminResourcesRegistered) {
+            return $this;
+        }
+
         if (! class_exists(CapellAdmin::class) || ! class_exists(AdminSurfaceContributionData::class)) {
             return $this;
         }
@@ -112,6 +109,8 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 group: $resource->name,
             ));
         }
+
+        $this->adminResourcesRegistered = true;
 
         return $this;
     }

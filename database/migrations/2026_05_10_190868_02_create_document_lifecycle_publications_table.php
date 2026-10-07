@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('version_label');
             $table->string('content_hash', 64);
             $table->nullableMorphs('published_actor', 'document_lifecycle_publications_actor_idx');
-            $table->timestamp('published_at')->index();
+            $table->dateTime('published_at')->index();
             $table->json('metadata')->nullable();
             $table->timestamps();
 

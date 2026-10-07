@@ -1,0 +1,60 @@
+{
+    "version": 3,
+    "package": "document-lifecycle",
+    "scenarios": {
+        "default": {
+            "source": {
+                "ref": "origin/main",
+                "commit": "646068b2d21e233ea517c342d62bc0eca1762192",
+                "providers": {
+                    "Providers/DocumentLifecycleServiceProvider.php": "d0c72e33ee7adc16da77ca07970e88762b5a98530a8d94aa34d866cc6e9ccc51"
+                }
+            },
+            "disabledContributions": [],
+            "surfaces": {
+                "routes": [],
+                "livewire": [],
+                "filament": [
+                    "resource:Capell\\DocumentLifecycle\\Filament\\Resources\\Documents\\DocumentResource"
+                ],
+                "listeners": [
+                    "eloquent.created: Capell\\PublishingStudio\\Models\\PublishingRevision|static Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider(Capell\\PublishingStudio\\Models\\PublishingRevision $revision):void"
+                ],
+                "gates": [],
+                "policies": [
+                    "Capell\\DocumentLifecycle\\Models\\Document=Capell\\DocumentLifecycle\\Policies\\DocumentPolicy"
+                ],
+                "commands": ["capell:document-lifecycle:archive-expired"],
+                "view-namespaces": [],
+                "config-keys": [],
+                "migrations": [
+                    "2026_05_10_190868_01_create_document_lifecycle_documents_table",
+                    "2026_05_10_190868_02_create_document_lifecycle_publications_table",
+                    "2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle",
+                    "2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table",
+                    "2026_07_23_150000_expand_legal_acceptance_subject_ids",
+                    "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle"
+                ]
+            },
+            "uninstalledSurfaces": {
+                "routes": [],
+                "livewire": [],
+                "filament": [],
+                "listeners": [],
+                "gates": [],
+                "policies": [],
+                "commands": ["capell:document-lifecycle:archive-expired"],
+                "view-namespaces": [],
+                "config-keys": [],
+                "migrations": [
+                    "2026_05_10_190868_01_create_document_lifecycle_documents_table",
+                    "2026_05_10_190868_02_create_document_lifecycle_publications_table",
+                    "2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle",
+                    "2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table",
+                    "2026_07_23_150000_expand_legal_acceptance_subject_ids",
+                    "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle"
+                ]
+            }
+        }
+    }
+}

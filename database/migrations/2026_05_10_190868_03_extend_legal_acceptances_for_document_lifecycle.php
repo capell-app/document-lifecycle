@@ -30,7 +30,7 @@ return new class extends Migration
                 $table->string('legal_bundle_version')->nullable();
                 $table->string('legal_bundle_hash', 64)->nullable();
                 $table->json('legal_document_versions')->nullable();
-                $table->timestamp('accepted_at')->index();
+                $table->dateTime('accepted_at')->index();
                 $table->string('context')->nullable()->index();
                 $table->string('ip_hash', 64)->nullable();
                 $table->string('user_agent_hash', 64)->nullable();
