@@ -148,10 +148,9 @@ return new class extends Migration
         }
 
         foreach (Schema::getForeignKeys('legal_acceptances') as $foreignKey) {
-            /** @var array{columns?: list<string>, foreign_table?: string} $foreignKey */
             if (
                 ($foreignKey['columns'] ?? []) === ['document_publication_id']
-                && ($foreignKey['foreign_table'] ?? null) === 'document_lifecycle_publications'
+                && $foreignKey['foreign_table'] === 'document_lifecycle_publications'
             ) {
                 return true;
             }
