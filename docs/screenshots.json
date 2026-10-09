@@ -124,6 +124,7 @@
             "title": "Controlled documents customer portal feed.",
             "package": "document-lifecycle",
             "surface": "frontend",
+            "user": "admin",
             "targetType": "frontend-page",
             "target": "DocumentLifecyclePortalSelfServiceItemProvider",
             "required": false,
@@ -132,7 +133,7 @@
             "useCase": "A customer reviews required policy documents and acceptance history from their portal.",
             "scenario": "frontend-page",
             "url": "/screenshot-fixtures/document-lifecycle/controlled-document-portal-feed",
-            "waitFor": ".document-lifecycle",
+            "waitFor": "text=Studio code of conduct",
             "colorSchemes": ["light"]
         },
         {
