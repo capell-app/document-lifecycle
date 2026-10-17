@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-require_once dirname(__DIR__) . '/DocumentLifecycleTestCase.php';
+require_once __DIR__ . '/../DocumentLifecycleTestCase.php';
 
 function documentLifecycleExtendLegalAcceptancesMigration(): object
 {
@@ -15,7 +15,8 @@ function documentLifecycleExtendLegalAcceptancesMigration(): object
 
 function documentLifecycleRollbackLegalAcceptancesMigration(object $migration): void
 {
-    (new ReflectionMethod($migration, 'down'))->invoke($migration);
+    $method = new ReflectionMethod($migration, 'down');
+    $method->invoke($migration);
 }
 
 it('reverses only the columns it added when rolling back', function (): void {
@@ -34,7 +35,10 @@ it('does not throw when rolling back twice (indexes already dropped)', function 
 
     documentLifecycleRollbackLegalAcceptancesMigration($migration);
 
-    expect(fn (): null => documentLifecycleRollbackLegalAcceptancesMigration($migration))->not->toThrow(Throwable::class);
+    documentLifecycleRollbackLegalAcceptancesMigration($migration);
+
+    expect(Schema::hasColumn('legal_acceptances', 'document_publication_id'))->toBeFalse()
+        ->and(Schema::hasColumn('legal_acceptances', 'document_hash'))->toBeFalse();
 });
 
 it('extends and rolls back a pre-existing legal acceptances table without requiring package-only indexes', function (): void {
@@ -51,7 +55,8 @@ it('extends and rolls back a pre-existing legal acceptances table without requir
     });
 
     $migration = documentLifecycleExtendLegalAcceptancesMigration();
-    (new ReflectionMethod($migration, 'up'))->invoke($migration);
+    $method = new ReflectionMethod($migration, 'up');
+    $method->invoke($migration);
 
     expect(Schema::hasColumn('legal_acceptances', 'document_publication_id'))->toBeTrue()
         ->and(Schema::hasColumn('legal_acceptances', 'document_hash'))->toBeTrue()
@@ -85,7 +90,8 @@ it('preserves legacy-owned columns and indexes with matching names when rolling 
     });
 
     $migration = documentLifecycleExtendLegalAcceptancesMigration();
-    (new ReflectionMethod($migration, 'up'))->invoke($migration);
+    $method = new ReflectionMethod($migration, 'up');
+    $method->invoke($migration);
 
     documentLifecycleRollbackLegalAcceptancesMigration($migration);
 
@@ -114,9 +120,10 @@ it('does not drop package-named indexes when only differently named legacy index
     });
 
     $migration = documentLifecycleExtendLegalAcceptancesMigration();
-    (new ReflectionMethod($migration, 'up'))->invoke($migration);
+    $method = new ReflectionMethod($migration, 'up');
+    $method->invoke($migration);
 
-    expect(fn (): null => documentLifecycleRollbackLegalAcceptancesMigration($migration))->not->toThrow(Throwable::class);
+    documentLifecycleRollbackLegalAcceptancesMigration($migration);
 
     expect(Schema::hasIndex('legal_acceptances', 'legacy_legal_acceptances_doc_publication_lookup'))->toBeTrue()
         ->and(Schema::hasIndex('legal_acceptances', 'legacy_legal_acceptances_acceptor_subject_lookup'))->toBeTrue();

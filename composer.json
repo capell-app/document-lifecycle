@@ -13,8 +13,8 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0",
-        "capell-app/core": "^1.0",
+        "capell-app/admin": "^1.0.66",
+        "capell-app/core": "^1.0.66",
         "capell-app/publishing-studio": "^1.0"
     },
     "autoload": {

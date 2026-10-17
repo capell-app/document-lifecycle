@@ -31,8 +31,6 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     public static string $packageName = 'capell-app/document-lifecycle';
 
-    private bool $adminResourcesRegistered = false;
-
     #[Override]
     public function configurePackage(Package $package): void
     {
@@ -48,16 +46,6 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
             ])
             ->hasCommand(ArchiveExpiredDocumentsCommand::class);
-    }
-
-    #[Override]
-    public function packageRegistered(): void
-    {
-        $this->app->booting(function (): void {
-            if ($this->isPackageInstalled()) {
-                $this->registerAdminResources();
-            }
-        });
     }
 
     #[Override]
@@ -95,10 +83,6 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     private function registerAdminResources(): self
     {
-        if ($this->adminResourcesRegistered) {
-            return $this;
-        }
-
         if (! class_exists(CapellAdmin::class) || ! class_exists(AdminSurfaceContributionData::class)) {
             return $this;
         }
@@ -109,8 +93,6 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 group: $resource->name,
             ));
         }
-
-        $this->adminResourcesRegistered = true;
 
         return $this;
     }
