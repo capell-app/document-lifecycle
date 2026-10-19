@@ -4,8 +4,8 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "63f03a6a2",
-                "commit": "63f03a6a2e08b0827365457dcf69efde6b663528",
+                "ref": "origin/main",
+                "commit": "efbc87535c86ad861e07bfeff04bd41a7dd340d2",
                 "providers": {
                     "Providers/DocumentLifecycleServiceProvider.php": "d69e0b63341204e5aab8ce6fb62b06b234f6a01a2841ca4c4c29cf21784cebf4"
                 }
@@ -9767,6 +9767,7 @@
                     "migrate:status": "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
                     "migration-assistant:export": "Capell\\MigrationAssistant\\Console\\Commands\\ExportMigrationAssistantPackageCommand",
                     "migration-assistant:import": "Capell\\MigrationAssistant\\Console\\Commands\\ImportMigrationAssistantPackageCommand",
+                    "migration-assistant:prune": "Capell\\MigrationAssistant\\Console\\Commands\\PruneImportEvidenceCommand",
                     "migration-assistant:reclaim-stale": "Capell\\MigrationAssistant\\Console\\Commands\\ReclaimStaleImportSessionsCommand",
                     "migration-assistant:rollback-execute": "Capell\\MigrationAssistant\\Console\\Commands\\ExecuteMigrationAssistantRollbackCommand",
                     "migration-assistant:rollback-report": "Capell\\MigrationAssistant\\Console\\Commands\\ShowMigrationAssistantRollbackReportCommand",
@@ -20564,41 +20565,7 @@
                     "capell:document-lifecycle:archive-expired": "Capell\\DocumentLifecycle\\Console\\Commands\\ArchiveExpiredDocumentsCommand"
                 }
             },
-            "removableUninstalledSurfaces": [],
-            "installationReceiptEmissions": [
-                [
-                    "admin-resource",
-                    "resource:Document:default",
-                    "Capell\\DocumentLifecycle\\Filament\\Resources\\Documents\\DocumentResource",
-                    "Capell\\Admin\\Support\\CapellAdminManager",
-                    "admin",
-                    "context"
-                ],
-                [
-                    "model",
-                    "model:Capell\\DocumentLifecycle\\Models\\Document",
-                    "Capell\\DocumentLifecycle\\Models\\Document",
-                    "Capell\\Core\\Support\\CapellCoreManager",
-                    "runtime",
-                    "context"
-                ],
-                [
-                    "model",
-                    "model:Capell\\DocumentLifecycle\\Models\\DocumentAcceptance",
-                    "Capell\\DocumentLifecycle\\Models\\DocumentAcceptance",
-                    "Capell\\Core\\Support\\CapellCoreManager",
-                    "runtime",
-                    "context"
-                ],
-                [
-                    "model",
-                    "model:Capell\\DocumentLifecycle\\Models\\DocumentPublication",
-                    "Capell\\DocumentLifecycle\\Models\\DocumentPublication",
-                    "Capell\\Core\\Support\\CapellCoreManager",
-                    "runtime",
-                    "context"
-                ]
-            ]
+            "removableUninstalledSurfaces": []
         }
     }
 }
