@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Actions;
 
-use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
+use Capell\DocumentLifecycle\Support\DocumentPublicationSnapshots;
 use Illuminate\Database\Eloquent\Model;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -22,13 +22,7 @@ final class BuildDocumentPublicationDiffAction
     {
         $publication->loadMissing('document');
 
-        $previousPublication = $publication->document
-            ->publications()
-            ->where('published_at', '<=', $publication->published_at)
-            ->where('id', '<', $publication->getKey())
-            ->latest('published_at')
-            ->latest('id')
-            ->first();
+        $previousPublication = (new DocumentPublicationSnapshots)->previous($publication);
 
         return json_encode([
             'document' => [
@@ -92,13 +86,7 @@ final class BuildDocumentPublicationDiffAction
 
     private function snapshot(?DocumentPublication $publication): ?string
     {
-        if (! $publication instanceof DocumentPublication || ! $publication->metadata instanceof DocumentPublicationMetadataData) {
-            return null;
-        }
-
-        $snapshot = $publication->metadata->get('content_snapshot');
-
-        return is_string($snapshot) ? $snapshot : null;
+        return (new DocumentPublicationSnapshots)->content($publication);
     }
 
     private function modelKey(Model $model): int

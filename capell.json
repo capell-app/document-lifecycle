@@ -6,7 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "description": "Document Lifecycle tracks controlled documents as admin-managed records with version-labelled, content-hashed publications and acceptance history. Admin users can publish manual versions, matching Publishing Studio revisions can create publication records automatically, and acceptance records show which actor accepted which document version and when. The package also registers protected audit tables, a health diagnostic, and an authenticated Customer Portal feed for account self-service history.",
+    "description": "Manage controlled documents with immutable, versioned publications, content hashes and acceptance history. Integrate publication records with Publishing Studio and expose relevant history through Customer Portal.",
     "product": {
         "group": "Capell Publishing",
         "tier": "premium",

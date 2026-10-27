@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Capell\DocumentLifecycle\Filament\Resources\Documents\RelationManagers;
 
 use BackedEnum;
+use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationComparisonAction;
 use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationDiffAction;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Override;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -28,12 +31,21 @@ final class PublicationsRelationManager extends RelationManager
         return __('capell-document-lifecycle::navigation.relations.publications');
     }
 
+    #[Override]
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->latest('published_at')->latest('id'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('document')->latest('published_at')->latest('id'))
             ->actions([
+                Action::make('compare_publication')
+                    ->label(__('capell-document-lifecycle::navigation.actions.compare_publication'))
+                    ->authorize(fn (DocumentPublication $record): bool => Gate::allows('view', $record->document))
+                    ->modalSubmitAction(false)
+                    ->modalContent(fn (DocumentPublication $record): View => view('capell-document-lifecycle::filament.publication-comparison', [
+                        'comparison' => BuildDocumentPublicationComparisonAction::run($record),
+                    ])),
                 Action::make('download_publication_diff')
+                    ->authorize(fn (DocumentPublication $record): bool => Gate::allows('view', $record->document))
                     ->label(__('capell-document-lifecycle::navigation.actions.download_publication_diff'))
                     ->icon('heroicon-o-document-magnifying-glass')
                     ->action(fn (DocumentPublication $record): StreamedResponse => response()->streamDownload(

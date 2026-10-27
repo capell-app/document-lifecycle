@@ -16,7 +16,9 @@ use Capell\DocumentLifecycle\Enums\ResourceEnum;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
+use Capell\DocumentLifecycle\Policies\DocumentAcceptancePolicy;
 use Capell\DocumentLifecycle\Policies\DocumentPolicy;
+use Capell\DocumentLifecycle\Policies\DocumentPublicationPolicy;
 use Capell\DocumentLifecycle\Support\CustomerPortal\DocumentLifecyclePortalSelfServiceItemProvider;
 use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Console\Scheduling\Schedule;
@@ -37,6 +39,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
         $package
             ->name(self::$name)
             ->hasTranslations()
+            ->hasViews()
             ->hasMigrations([
                 '2026_05_10_190868_01_create_document_lifecycle_documents_table',
                 '2026_05_10_190868_02_create_document_lifecycle_publications_table',
@@ -77,6 +80,8 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
     private function registerPolicies(): self
     {
         Gate::policy(Document::class, DocumentPolicy::class);
+        Gate::policy(DocumentAcceptance::class, DocumentAcceptancePolicy::class);
+        Gate::policy(DocumentPublication::class, DocumentPublicationPolicy::class);
 
         return $this;
     }

@@ -31,12 +31,13 @@ final class DocumentLifecycleHealthCheck implements ChecksExtensionHealth
 
         return collect([
             new DoctorCheckResultData(
-                label: 'Document Lifecycle health report',
+                label: 'Document Lifecycle: document storage and revisions ready',
                 passed: $report->status === 'passed',
                 message: $report->issues === []
                     ? 'Document Lifecycle tables, morph aliases, protected tables, and revision listener are ready.'
                     : implode(' ', $report->issues),
                 remediation: $report->issues === [] ? null : 'Run the Document Lifecycle migrations and verify package provider registration.',
+                id: 'legacy.document.lifecycle.health.report',
             ),
         ]);
     }

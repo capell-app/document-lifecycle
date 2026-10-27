@@ -16,6 +16,8 @@ use Override;
 /**
  * Backward-compatible model for the existing legal_acceptances table.
  *
+ * @property-read Model|null $acceptor
+ * @property-read Model|null $subject
  * @property int $id
  * @property string|null $acceptor_type
  * @property int|null $acceptor_id

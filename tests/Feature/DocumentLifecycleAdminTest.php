@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationComparisonAction;
+use Capell\DocumentLifecycle\Actions\BuildDocumentPublicationDiffAction;
 use Capell\DocumentLifecycle\Actions\ComputeDocumentContentHashAction;
+use Capell\DocumentLifecycle\Actions\PublishDocumentAction;
+use Capell\DocumentLifecycle\Actions\RegisterDocumentAction;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Capell\DocumentLifecycle\Filament\Resources\Documents\DocumentResource;
 use Capell\DocumentLifecycle\Filament\Resources\Documents\Pages\CreateDocument;
@@ -16,6 +20,7 @@ use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Date;
@@ -344,4 +349,79 @@ it('restores archived documents without publications to draft', function (): voi
         ->assertHasNoActionErrors();
 
     expect($document->refresh()->status)->toBe(DocumentStatusEnum::Draft);
+});
+
+it('compares two real publications read only in an escaped native modal while retaining the evidence export', function (): void {
+    test()->actingAsAdmin();
+    $document = RegisterDocumentAction::run('comparison', 'Comparison policy');
+    $first = PublishDocumentAction::run($document, "Old policy\n<script>old()</script>", versionLabel: 'v1');
+    $second = PublishDocumentAction::run($document->refresh(), "New policy\n<script>new()</script>", versionLabel: 'v2');
+    $before = $second->refresh()->getRawOriginal();
+    $json = BuildDocumentPublicationDiffAction::run($second);
+
+    $modal = livewire(PublicationsRelationManager::class, ['ownerRecord' => $document, 'pageClass' => EditDocument::class])
+        ->mountAction(TestAction::make('compare_publication')->table($second));
+    $modal->assertMountedActionModalSee('v1')->assertMountedActionModalSee('v2')
+        ->assertMountedActionModalSee('Old policy')->assertMountedActionModalSee('New policy')
+        ->assertMountedActionModalSee('<script>new()</script>')
+        ->assertMountedActionModalDontSeeHtml('<script>new()</script>');
+
+    expect($second->refresh()->getRawOriginal())->toBe($before)
+        ->and(BuildDocumentPublicationDiffAction::run($second))->toBe($json)
+        ->and($document->publications()->count())->toBe(2);
+});
+
+it('explains first publications and missing legacy snapshots without suggesting an empty comparison is complete', function (): void {
+    test()->actingAsAdmin();
+    $document = RegisterDocumentAction::run('legacy-comparison', 'Legacy policy');
+    $first = PublishDocumentAction::run($document, 'First policy', versionLabel: 'v1');
+    livewire(PublicationsRelationManager::class, ['ownerRecord' => $document, 'pageClass' => EditDocument::class])
+        ->mountAction(TestAction::make('compare_publication')->table($first))
+        ->assertMountedActionModalSee(__('capell-document-lifecycle::navigation.comparison.first'));
+    $second = DocumentPublication::factory()->document($document)->create(['version_label' => 'legacy', 'metadata' => null]);
+    livewire(PublicationsRelationManager::class, ['ownerRecord' => $document, 'pageClass' => EditDocument::class])
+        ->mountAction(TestAction::make('compare_publication')->table($second))
+        ->assertMountedActionModalSee(__('capell-document-lifecycle::navigation.comparison.unavailable'));
+});
+
+it('denies publication comparison data to actors without document view permission', function (): void {
+    test()->actingAsUser();
+    $publication = DocumentPublication::factory()->create();
+    expect(fn () => BuildDocumentPublicationComparisonAction::run($publication))
+        ->toThrow(AuthorizationException::class);
+});
+
+it('bounds comparison previews without truncating the JSON evidence', function (): void {
+    test()->actingAsAdmin();
+    $document = RegisterDocumentAction::run('large-comparison', 'Large policy');
+    PublishDocumentAction::run($document, 'Before', versionLabel: 'v1');
+    $publication = PublishDocumentAction::run($document->refresh(), implode("\n", array_fill(0, 220, str_repeat('x', 3000))), versionLabel: 'v2');
+    $comparison = BuildDocumentPublicationComparisonAction::run($publication);
+    expect($comparison->truncated)->toBeTrue()->and($comparison->changes)->toHaveCount(200)
+        ->and(strlen($comparison->changes[0]->after ?? ''))->toBeLessThan(2020);
+    $payload = json_decode(BuildDocumentPublicationDiffAction::run($publication), true, flags: JSON_THROW_ON_ERROR);
+    $exportedLine = data_get($payload, 'diff.0.after');
+    throw_unless(is_string($exportedLine), RuntimeException::class, 'Expected the complete exported line.');
+    expect(data_get($payload, 'diff'))->toHaveCount(220)
+        ->and(strlen($exportedLine))->toBe(3000);
+});
+
+it('bounds memory while previewing many short changed lines', function (): void {
+    test()->actingAsAdmin();
+    $document = RegisterDocumentAction::run('many-line-comparison', 'Many short lines');
+    $publication = PublishDocumentAction::run($document, str_repeat("x\n", 150000), versionLabel: 'v1');
+    $publication->loadMissing('document');
+
+    memory_reset_peak_usage();
+    $memoryBefore = memory_get_usage(false);
+    $comparison = BuildDocumentPublicationComparisonAction::run($publication);
+    $previewMemory = memory_get_peak_usage(false) - $memoryBefore;
+
+    expect($comparison->available)->toBeTrue()
+        ->and($comparison->firstPublication)->toBeTrue()
+        ->and($comparison->truncated)->toBeTrue()
+        ->and($comparison->changes)->toHaveCount(200)
+        ->and($comparison->changes[199]->line)->toBe(200)
+        ->and($comparison->changes[199]->after)->toBe('x')
+        ->and($previewMemory)->toBeLessThan(32 * 1024 * 1024);
 });

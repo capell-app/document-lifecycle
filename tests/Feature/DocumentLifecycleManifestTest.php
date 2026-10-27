@@ -70,15 +70,10 @@ function documentLifecycleManifestList(array $manifest, string $key): array
 it('declares the document admin resource as a manifest contribution', function (): void {
     $manifest = documentLifecycleManifest();
 
-    $contribution = null;
-
-    foreach (documentLifecycleManifestList($manifest, 'contributes') as $manifestContribution) {
-        if (($manifestContribution['type'] ?? null) === 'admin-resource') {
-            $contribution = $manifestContribution;
-
-            break;
-        }
-    }
+    $contribution = array_find(
+        documentLifecycleManifestList($manifest, 'contributes'),
+        static fn (array $manifestContribution): bool => ($manifestContribution['type'] ?? null) === 'admin-resource',
+    );
 
     expect($contribution)
         ->toBeArray()
@@ -99,15 +94,10 @@ it('declares only real package surfaces in the manifest', function (): void {
 it('declares the retention command as a scheduled job contribution', function (): void {
     $manifest = documentLifecycleManifest();
 
-    $contribution = null;
-
-    foreach (documentLifecycleManifestList($manifest, 'contributes') as $manifestContribution) {
-        if (($manifestContribution['type'] ?? null) === 'scheduled-job') {
-            $contribution = $manifestContribution;
-
-            break;
-        }
-    }
+    $contribution = array_find(
+        documentLifecycleManifestList($manifest, 'contributes'),
+        static fn (array $manifestContribution): bool => ($manifestContribution['type'] ?? null) === 'scheduled-job',
+    );
 
     expect($contribution)
         ->toBeArray()
@@ -162,15 +152,13 @@ it('declares model and migration contributions for install diagnostics', functio
 
 it('keeps manifest and composer package copy aligned with shipped capabilities', function (): void {
     $manifest = documentLifecycleManifest();
+    assertCapellPackageDescription('document-lifecycle', $manifest);
     $composerManifest = documentLifecycleComposerManifest();
 
     $summary = 'Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.';
 
     expect($manifest['marketplace']['summary'] ?? null)->toBe($summary)
         ->and($composerManifest['description'] ?? null)->toBe($summary)
-        ->and($manifest['description'] ?? null)->toContain('admin-managed records')
-        ->and($manifest['description'] ?? null)->toContain('Publishing Studio revisions')
-        ->and($manifest['description'] ?? null)->toContain('authenticated Customer Portal feed')
         ->and($summary)->not->toContain('court-ready')
         ->and($summary)->not->toContain('immutable');
 });
@@ -203,6 +191,13 @@ it('promotes committed screenshot contract captures into marketplace media', fun
         }
 
         $screenshotPath = $contractEntry['screenshotPath'] ?? null;
+
+        // Match gallery-quality.cjs: illustrative captures are documentation only.
+        $fixtureKind = $contractEntry['fixtureKind'] ?? null;
+
+        if (is_string($fixtureKind) && str_starts_with($fixtureKind, 'illustrative-')) {
+            continue;
+        }
 
         if (is_string($screenshotPath)) {
             $requiredScreenshotPaths[] = str_replace('packages/document-lifecycle/', '', $screenshotPath);

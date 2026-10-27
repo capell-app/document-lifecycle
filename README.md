@@ -82,6 +82,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `BuildDocumentAcceptanceCertificateAction`
 - `BuildDocumentAcceptanceEvidenceCsvAction`
 - `BuildDocumentLifecycleHealthReportAction`
+- `BuildDocumentPublicationComparisonAction`
 - `BuildDocumentPublicationDiffAction`
 - `BuildOutstandingDocumentAcceptancesCsvAction`
 - `ComputeDocumentContentHashAction`
@@ -96,6 +97,8 @@ Screenshot contract: `docs/screenshots.json`.
 ### Data objects
 
 - `DocumentLifecycleHealthReportData`
+- `DocumentPublicationChangeData`
+- `DocumentPublicationComparisonData`
 - `DocumentPublicationMetadataData`
 
 ### Command signatures
@@ -120,6 +123,10 @@ Screenshot contract: `docs/screenshots.json`.
 ### Health checks
 
 - `Capell\DocumentLifecycle\Health\DocumentLifecycleHealthCheck`
+
+### Blade views
+
+- `packages/document-lifecycle/resources/views/filament/publication-comparison.blade.php`
 
 
 ## Data Model
@@ -162,6 +169,12 @@ Screenshot contract: `docs/screenshots.json`.
 
 1. Install the package: `composer require capell-app/document-lifecycle`.
 2. Open the package admin surface at `/admin/document-lifecycle/documents` and confirm Document Lifecycle is available.
+
+## Upgrading
+
+No manual steps between minor versions.
+
+Read [CHANGELOG.md](CHANGELOG.md) before upgrading.
 
 ## Next Steps
 

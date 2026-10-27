@@ -8,6 +8,7 @@ use BackedEnum;
 use Capell\DocumentLifecycle\Actions\BuildDocumentAcceptanceCertificateAction;
 use Capell\DocumentLifecycle\Actions\BuildDocumentAcceptanceEvidenceCsvAction;
 use Capell\DocumentLifecycle\Actions\BuildOutstandingDocumentAcceptancesCsvAction;
+use Capell\DocumentLifecycle\Actions\ResolveDocumentAcceptanceIdentityAction;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
@@ -18,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Override;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -33,10 +35,31 @@ final class AcceptancesRelationManager extends RelationManager
         return __('capell-document-lifecycle::navigation.relations.acceptances');
     }
 
+    #[Override]
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return Gate::allows('view', $ownerRecord);
+    }
+
+    #[Override]
+    public function mount(): void
+    {
+        Gate::authorize('view', $this->getOwnerRecord());
+
+        parent::mount();
+    }
+
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->latest('accepted_at')->latest('id'))
+            ->description(__('capell-document-lifecycle::navigation.outstanding.scope'))
+            ->emptyStateHeading(__('capell-document-lifecycle::navigation.outstanding.empty'))
+            ->emptyStateDescription(__('capell-document-lifecycle::navigation.outstanding.empty_description'))
+            ->modifyQueryUsing(function (Builder $query): Builder {
+                Gate::authorize('view', $this->getOwnerRecord());
+
+                return $query->with(['acceptor', 'subject'])->latest('accepted_at')->latest('id');
+            })
             ->headerActions([
                 Action::make('export_acceptance_evidence')
                     ->label(__('capell-document-lifecycle::navigation.actions.export_acceptance_evidence'))
@@ -51,6 +74,8 @@ final class AcceptancesRelationManager extends RelationManager
                 Action::make('export_outstanding_acceptances')
                     ->label(__('capell-document-lifecycle::navigation.actions.export_outstanding_acceptances'))
                     ->icon('heroicon-o-exclamation-triangle')
+                    ->requiresConfirmation()
+                    ->modalDescription(__('capell-document-lifecycle::navigation.outstanding.scope'))
                     ->action(fn (): StreamedResponse => $this->downloadOutstandingAcceptances()),
             ])
             ->actions([
@@ -73,9 +98,20 @@ final class AcceptancesRelationManager extends RelationManager
                     ->label(__('capell-document-lifecycle::navigation.fields.context'))
                     ->badge()
                     ->searchable(),
-                TextColumn::make('acceptor_type')
+                TextColumn::make('acceptor_identity')
                     ->label(__('capell-document-lifecycle::navigation.fields.acceptor'))
-                    ->formatStateUsing(fn (?string $state): string => class_basename($state ?? 'Unknown')),
+                    ->state(fn (DocumentAcceptance $record): string => ResolveDocumentAcceptanceIdentityAction::run(
+                        $record->acceptor,
+                        $record->acceptor_type,
+                        $record->acceptor_id,
+                    )),
+                TextColumn::make('subject_identity')
+                    ->label(__('capell-document-lifecycle::navigation.fields.subject'))
+                    ->state(fn (DocumentAcceptance $record): string => ResolveDocumentAcceptanceIdentityAction::run(
+                        $record->subject,
+                        $record->subject_type,
+                        $record->subject_id,
+                    )),
                 TextColumn::make('accepted_at')
                     ->label(__('capell-document-lifecycle::navigation.fields.accepted_at'))
                     ->dateTime()
