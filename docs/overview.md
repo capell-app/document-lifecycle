@@ -46,15 +46,15 @@ Publication metadata contains the full text or JSON snapshot in plaintext; its h
 
 The package does not register a Privacy Center exporter or eraser and has no age-based pruning. Archiving a document retains all versions and acceptances. Apply any legal retention or erasure process through a controlled integration that preserves evidence you are required to keep.
 
+### Scope of the outstanding acceptance CSV
+
+The outstanding report covers **previous acceptors only**. It compares each subject’s latest recorded acceptance with the current publication and content hash, and includes those needing renewal. A current acceptance is excluded. People with no recorded acceptance are also excluded: the package does not know your organisation’s complete intended audience. Use your own audience list to find and contact them.
+
+With no previous acceptors, the CSV contains headings only. An empty report is not an all-complete result and does not establish that everyone has accepted.
+
 ---
 
 For how to use Document Lifecycle, see the [admin guide](admin-guide.md).
 For developers: see the [README](../README.md).
 
 <!-- prettier-ignore-end -->
-
-### Scope of the outstanding acceptance CSV
-
-The outstanding report covers **previous acceptors only**. It compares each subject’s latest recorded acceptance with the current publication and content hash, and includes those needing renewal. A current acceptance is excluded. People with no recorded acceptance are also excluded: the package does not know your organisation’s complete intended audience. Use your own audience list to find and contact them.
-
-With no previous acceptors, the CSV contains headings only. An empty report is not an all-complete result and does not establish that everyone has accepted.

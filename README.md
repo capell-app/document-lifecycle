@@ -73,7 +73,9 @@ Screenshot contract: `docs/screenshots.json`.
 
 ### Policies
 
+- `DocumentAcceptancePolicy`
 - `DocumentPolicy`
+- `DocumentPublicationPolicy`
 
 ### Actions
 
@@ -91,6 +93,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `RecordDocumentAcceptanceAction`
 - `RegisterDocumentAction`
 - `RequiresDocumentReAcceptanceAction`
+- `ResolveDocumentAcceptanceIdentityAction`
 - `ResolveLatestDocumentPublicationAction`
 - `RestoreDocumentAction`
 
@@ -142,7 +145,7 @@ Screenshot contract: `docs/screenshots.json`.
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/publishing-studio`.
 - Admin navigation: declares `admin-resource: DocumentResourceContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: none declared.
-- Permissions: `ViewAny:Document`, `View:Document`, `Create:Document`, `Update:Document`, `Delete:Document`, `DeleteAny:Document`, `Restore:Document`, `ForceDelete:Document`, `Replicate:Document`, `Reorder:Document`; access also governed by package policies: `DocumentPolicy`.
+- Permissions: `ViewAny:Document`, `View:Document`, `Create:Document`, `Update:Document`, `Delete:Document`, `DeleteAny:Document`, `Restore:Document`, `ForceDelete:Document`, `Replicate:Document`, `Reorder:Document`; access also governed by package policies: `DocumentAcceptancePolicy`, `DocumentPolicy`, `DocumentPublicationPolicy`.
 - Public routes: none declared.
 - Database changes: package migrations are declared.
 - Config: no package config files.
