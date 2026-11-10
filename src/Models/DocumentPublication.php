@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\DocumentLifecycle\Data\DocumentPublicationMetadataData;
 use Capell\DocumentLifecycle\Database\Factories\DocumentPublicationFactory;
+use Capell\DocumentLifecycle\Exceptions\PublicationEvidenceProtectedException;
+use Capell\DocumentLifecycle\Models\Builders\DocumentPublicationBuilder;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +32,11 @@ use Override;
  * @property CarbonImmutable|null $updated_at
  * @property-read Document $document
  */
+#[UseEloquentBuilder(DocumentPublicationBuilder::class)]
 class DocumentPublication extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
@@ -60,6 +67,18 @@ class DocumentPublication extends Model
     public function publishedActor(): MorphTo
     {
         return $this->morphTo(__FUNCTION__, 'published_actor_type', 'published_actor_id');
+    }
+
+    #[Override]
+    protected static function booted(): void
+    {
+        static::updating(static function (): never {
+            throw PublicationEvidenceProtectedException::publicationImmutable();
+        });
+
+        static::deleting(static function (): never {
+            throw PublicationEvidenceProtectedException::publicationImmutable();
+        });
     }
 
     /**

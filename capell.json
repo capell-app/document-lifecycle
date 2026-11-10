@@ -24,7 +24,9 @@
         "conflicts": []
     },
     "providers": {
-        "metadata": [],
+        "metadata": [
+            "Capell\\DocumentLifecycle\\Providers\\MigrationMetadataServiceProvider"
+        ],
         "install": [
             "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
         ],
@@ -70,7 +72,8 @@
                 "2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle",
                 "2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table",
                 "2026_07_23_150000_expand_legal_acceptance_subject_ids",
-                "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle"
+                "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle",
+                "2026_11_03_130000_restrict_document_deletion_with_publications"
             ],
             "requiredTables": [
                 "document_lifecycle_documents",
@@ -193,6 +196,22 @@
     },
     "marketplace": {
         "summary": "Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.",
+        "problem": "Our compliance team cannot readily establish which document version someone accepted.",
+        "outcome": "Our team has a record of published document versions and their acceptance history.",
+        "faq": [
+            {
+                "question": "What evidence is kept for each publication?",
+                "answer": "Published versions are immutable and carry content hashes, with an acceptance history for each version."
+            },
+            {
+                "question": "When might a document require acceptance again?",
+                "answer": "A changed document can require acceptance again."
+            },
+            {
+                "question": "Who can see document history?",
+                "answer": "An optional Customer Portal contribution exposes relevant history to signed-in customers."
+            }
+        ],
         "screenshots": [
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",

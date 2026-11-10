@@ -8,6 +8,7 @@ use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
+use Capell\Core\Support\TableName;
 use Capell\CustomerPortal\Contracts\PortalSelfServiceItemProvider;
 use Capell\CustomerPortal\Support\PortalSelfServiceItemRegistry;
 use Capell\DocumentLifecycle\Actions\PublishDocumentFromPublishingRevisionAction;
@@ -47,6 +48,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 '2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table',
                 '2026_07_23_150000_expand_legal_acceptance_subject_ids',
                 '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
+                '2026_11_03_130000_restrict_document_deletion_with_publications',
             ])
             ->hasCommand(ArchiveExpiredDocumentsCommand::class);
     }
@@ -126,9 +128,9 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     private function registerProtectedTables(): self
     {
-        CapellCore::registerProtectedTable('document_lifecycle_documents');
-        CapellCore::registerProtectedTable('document_lifecycle_publications');
-        CapellCore::registerProtectedTable('legal_acceptances');
+        CapellCore::registerProtectedTable(TableName::resolve('document_lifecycle_documents'));
+        CapellCore::registerProtectedTable(TableName::resolve('document_lifecycle_publications'));
+        CapellCore::registerProtectedTable(TableName::resolve('legal_acceptances'));
 
         return $this;
     }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\DocumentLifecycle\Database\Factories\DocumentFactory;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
+use Capell\DocumentLifecycle\Exceptions\PublicationEvidenceProtectedException;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,6 +32,8 @@ use Override;
  */
 class Document extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
@@ -78,6 +82,24 @@ class Document extends Model
             ->first();
     }
 
+    #[Override]
+    protected static function booted(): void
+    {
+        static::deleting(static function (self $document): void {
+            throw_if(
+                $document->publications()->exists(),
+                PublicationEvidenceProtectedException::documentHasPublications($document->originalKey()),
+            );
+        });
+
+        static::updating(static function (self $document): void {
+            throw_if(
+                $document->isDirty('key') && $document->publications()->exists(),
+                PublicationEvidenceProtectedException::documentKeyLocked($document->originalKey()),
+            );
+        });
+    }
+
     /**
      * @return DocumentFactory
      */
@@ -95,5 +117,12 @@ class Document extends Model
             'review_due_at' => 'immutable_datetime',
             'expires_at' => 'immutable_datetime',
         ];
+    }
+
+    private function originalKey(): string
+    {
+        $key = $this->getOriginal('key');
+
+        return is_string($key) ? $key : '';
     }
 }

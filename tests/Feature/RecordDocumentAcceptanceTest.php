@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Capell\DocumentLifecycle\Actions\PublishDocumentAction;
 use Capell\DocumentLifecycle\Actions\RecordDocumentAcceptanceAction;
 use Capell\DocumentLifecycle\Actions\RegisterDocumentAction;
+use Capell\DocumentLifecycle\Exceptions\PublicationEvidenceProtectedException;
+use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\Tests\Fixtures\Models\User;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Assert;
@@ -53,6 +55,8 @@ it('records acceptance against the latest published document metadata', function
 });
 
 it('hashes explicitly provided ip and user agent independently of the request', function (): void {
+    PublishDocumentAction::run(RegisterDocumentAction::run('terms', 'Terms of Service'), 'Current terms', versionLabel: '2026-05-08');
+
     $acceptance = RecordDocumentAcceptanceAction::run(
         documentKey: 'terms',
         context: 'console',
@@ -75,6 +79,7 @@ it('does not read request context inside the action', function (): void {
             'HTTP_USER_AGENT' => 'admin-browser/2.0',
         ],
     ));
+    PublishDocumentAction::run(RegisterDocumentAction::run('terms', 'Terms of Service'), 'Current terms', versionLabel: '2026-05-08');
 
     $acceptance = RecordDocumentAcceptanceAction::run(
         documentKey: 'terms',
@@ -85,14 +90,47 @@ it('does not read request context inside the action', function (): void {
         ->and($acceptance->user_agent_hash)->toBeNull();
 });
 
-it('falls back to configured legal versions before a document has been migrated', function (): void {
+it('records legacy version evidence for a key that has no registered document', function (): void {
+    config()->set('legal.terms_version', '2026-05-07');
+    config()->set('legal.documents', ['author_terms' => '2026-05-08']);
+
+    $acceptance = RecordDocumentAcceptanceAction::run('author_terms', context: 'cms-managed');
+
+    expect($acceptance->document_version)->toBe('2026-05-08')
+        ->and($acceptance->document_publication_id)->toBeNull()
+        ->and($acceptance->document_hash)->toBeNull()
+        ->and(DocumentAcceptance::query()->count())->toBe(1);
+});
+
+it('falls back to the terms version for an undocumented key with no configured version', function (): void {
+    config()->set('legal.terms_version', '2026-05-07');
+    config()->set('legal.documents', []);
+
+    $acceptance = RecordDocumentAcceptanceAction::run('unlisted', context: 'cms-managed');
+
+    expect($acceptance->document_version)->toBe('2026-05-07')
+        ->and($acceptance->document_publication_id)->toBeNull();
+});
+
+it('refuses to record an acceptance for a registered document with no published text, even when a version is configured', function (): void {
     config()->set('legal.terms_version', '2026-05-07');
     config()->set('legal.documents', ['privacy' => '2026-05-08']);
+    RegisterDocumentAction::run('privacy', 'Privacy notice');
 
-    $acceptance = RecordDocumentAcceptanceAction::run('privacy', context: 'legacy-preview');
+    expect(fn (): DocumentAcceptance => RecordDocumentAcceptanceAction::run('privacy', context: 'legacy-preview'))
+        ->toThrow(PublicationEvidenceProtectedException::class);
 
-    expect($acceptance->document_key)->toBe('privacy')
-        ->and($acceptance->document_version)->toBe('2026-05-08')
-        ->and($acceptance->document_publication_id)->toBeNull()
-        ->and($acceptance->document_hash)->toBeNull();
+    expect(DocumentAcceptance::query()->count())->toBe(0);
+});
+
+it('records the publication and its hash for a published document', function (): void {
+    config()->set('legal.documents', ['privacy' => 'ignored']);
+    $document = RegisterDocumentAction::run('privacy', 'Privacy notice');
+    $publication = PublishDocumentAction::run($document, 'Privacy text', versionLabel: '2026-05-09');
+
+    $acceptance = RecordDocumentAcceptanceAction::run('privacy', context: 'registration');
+
+    expect($acceptance->document_version)->toBe('2026-05-09')
+        ->and($acceptance->document_publication_id)->toBe($publication->getKey())
+        ->and($acceptance->document_hash)->toBe($publication->content_hash);
 });

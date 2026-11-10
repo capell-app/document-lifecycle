@@ -71,7 +71,7 @@ return [
     ],
     'commands' => [
         'archive_expired' => [
-            'summary' => 'Archived :count expired controlled document(s).',
+            'summary' => 'Expired controlled documents archived: :count.',
         ],
     ],
     'portal' => [

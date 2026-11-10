@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Actions;
 
+use Capell\DocumentLifecycle\Exceptions\PublicationEvidenceProtectedException;
+use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Carbon\CarbonInterface;
@@ -32,6 +34,16 @@ final class RecordDocumentAcceptanceAction
     ): DocumentAcceptance {
         $acceptedAt ??= now();
         $publication = ResolveLatestDocumentPublicationAction::run($documentKey);
+
+        // A key with no registered Document is managed outside the ledger (for example CMS pages),
+        // so only its configured version label is recorded and the acceptance carries no
+        // publication or hash. A registered Document must have published text to be accepted:
+        // without it there is nothing to prove what was agreed.
+        throw_if(
+            ! $publication instanceof DocumentPublication && Document::query()->where('key', $documentKey)->exists(),
+            PublicationEvidenceProtectedException::noPublication($documentKey),
+        );
+
         $documentVersion = $publication instanceof DocumentPublication
             ? $publication->version_label
             : (string) config('legal.documents.' . $documentKey, config('legal.terms_version'));

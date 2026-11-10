@@ -13,6 +13,7 @@ use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Dom\HTMLDocument;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Livewire\livewire;
 
@@ -43,12 +44,13 @@ it('exports only previous acceptors needing renewal and matches both publication
         ->not->toBe((string) $current->getKey())
         ->not->toBe((string) $neverAccepted->getKey());
 
-    // Matching content on a different publication still requires renewal.
-    DocumentAcceptance::query()->where('acceptor_id', $previous->getKey())->update([
+    // Matching content on a different publication still requires renewal. The
+    // model refuses to rewrite recorded evidence, so the fixture edits the row.
+    DB::table('legal_acceptances')->where('acceptor_id', $previous->getKey())->update([
         'document_hash' => $publication->content_hash, 'document_publication_id' => null,
     ]);
     expect(explode("\n", trim(BuildOutstandingDocumentAcceptancesCsvAction::run($document))))->toHaveCount(2);
-    DocumentAcceptance::query()->where('acceptor_id', $previous->getKey())->update([
+    DB::table('legal_acceptances')->where('acceptor_id', $previous->getKey())->update([
         'document_publication_id' => $publication->getKey(),
     ]);
     expect(explode("\n", trim(BuildOutstandingDocumentAcceptancesCsvAction::run($document))))->toHaveCount(1);

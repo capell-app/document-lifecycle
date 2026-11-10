@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Support\TableName;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,14 +19,14 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (! Schema::hasTable('legal_acceptances')) {
-            Schema::create('legal_acceptances', function (Blueprint $table): void {
+        if (! TableName::existsAndIsOwned('legal_acceptances', basename(__FILE__, '.php'))) {
+            Schema::create(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
                 $table->id();
                 $table->nullableMorphs('acceptor');
                 $table->nullableMorphs('subject');
                 $table->string('document_key')->index();
                 $table->string('document_version');
-                $table->foreignId('document_publication_id')->nullable()->constrained('document_lifecycle_publications')->nullOnDelete();
+                $table->foreignId('document_publication_id')->nullable()->constrained(TableName::resolve('document_lifecycle_publications'))->nullOnDelete();
                 $table->string('document_hash', 64)->nullable();
                 $table->string('legal_bundle_version')->nullable();
                 $table->string('legal_bundle_hash', 64)->nullable();
@@ -38,26 +39,26 @@ return new class extends Migration
                 $table->timestamps();
 
                 $table->index(['document_key', 'document_version']);
-                $table->index(['document_key', 'document_publication_id'], 'legal_acceptances_doc_publication_lookup');
-                $table->index(['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'], 'legal_acceptances_acceptor_subject_lookup');
+                $table->index(['document_key', 'document_publication_id'], TableName::namedIndex('legal_acceptances', 'legal_acceptances_doc_publication_lookup'));
+                $table->index(['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'], TableName::namedIndex('legal_acceptances', 'legal_acceptances_acceptor_subject_lookup'));
             });
 
             return;
         }
 
-        $needsDocumentPublicationIdColumn = ! Schema::hasColumn('legal_acceptances', 'document_publication_id');
-        $needsDocumentHashColumn = ! Schema::hasColumn('legal_acceptances', 'document_hash');
+        $needsDocumentPublicationIdColumn = ! Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_publication_id');
+        $needsDocumentHashColumn = ! Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_hash');
 
-        Schema::table('legal_acceptances', function (Blueprint $table): void {
-            if (! Schema::hasColumn('legal_acceptances', 'document_publication_id')) {
+        Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
+            if (! Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_publication_id')) {
                 $table->foreignId('document_publication_id')
                     ->nullable()
                     ->after('document_version')
-                    ->constrained('document_lifecycle_publications')
+                    ->constrained(TableName::resolve('document_lifecycle_publications'))
                     ->nullOnDelete();
             }
 
-            if (! Schema::hasColumn('legal_acceptances', 'document_hash')) {
+            if (! Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_hash')) {
                 $table->string('document_hash', 64)->nullable()->after('document_publication_id');
             }
         });
@@ -65,17 +66,17 @@ return new class extends Migration
         $this->addedDocumentPublicationIdColumn = $needsDocumentPublicationIdColumn;
         $this->addedDocumentHashColumn = $needsDocumentHashColumn;
 
-        if (! Schema::hasIndex('legal_acceptances', ['document_key', 'document_publication_id'])) {
-            Schema::table('legal_acceptances', function (Blueprint $table): void {
-                $table->index(['document_key', 'document_publication_id'], 'legal_acceptances_doc_publication_lookup');
+        if (! Schema::hasIndex(TableName::resolve('legal_acceptances'), ['document_key', 'document_publication_id'])) {
+            Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
+                $table->index(['document_key', 'document_publication_id'], TableName::namedIndex('legal_acceptances', 'legal_acceptances_doc_publication_lookup'));
             });
 
             $this->addedDocumentPublicationIndex = true;
         }
 
-        if (! Schema::hasIndex('legal_acceptances', ['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'])) {
-            Schema::table('legal_acceptances', function (Blueprint $table): void {
-                $table->index(['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'], 'legal_acceptances_acceptor_subject_lookup');
+        if (! Schema::hasIndex(TableName::resolve('legal_acceptances'), ['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'])) {
+            Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
+                $table->index(['acceptor_type', 'acceptor_id', 'subject_type', 'subject_id'], TableName::namedIndex('legal_acceptances', 'legal_acceptances_acceptor_subject_lookup'));
             });
 
             $this->addedAcceptorSubjectIndex = true;
@@ -84,7 +85,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('legal_acceptances')) {
+        if (! Schema::hasTable(TableName::resolve('legal_acceptances'))) {
             return;
         }
 
@@ -93,20 +94,20 @@ return new class extends Migration
         $shouldDropDocumentHashColumn = $this->addedDocumentHashColumn || $hasDocumentPublicationForeignKey;
 
         if (
-            Schema::hasIndex('legal_acceptances', 'legal_acceptances_doc_publication_lookup')
+            Schema::hasIndex(TableName::resolve('legal_acceptances'), TableName::namedIndex('legal_acceptances', 'legal_acceptances_doc_publication_lookup'))
             && ($this->addedDocumentPublicationIndex || $shouldDropDocumentPublicationIdColumn)
         ) {
-            Schema::table('legal_acceptances', function (Blueprint $table): void {
-                $table->dropIndex('legal_acceptances_doc_publication_lookup');
+            Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
+                $table->dropIndex(TableName::namedIndex('legal_acceptances', 'legal_acceptances_doc_publication_lookup'));
             });
         }
 
         if (
-            Schema::hasIndex('legal_acceptances', 'legal_acceptances_acceptor_subject_lookup')
+            Schema::hasIndex(TableName::resolve('legal_acceptances'), TableName::namedIndex('legal_acceptances', 'legal_acceptances_acceptor_subject_lookup'))
             && $this->addedAcceptorSubjectIndex
         ) {
-            Schema::table('legal_acceptances', function (Blueprint $table): void {
-                $table->dropIndex('legal_acceptances_acceptor_subject_lookup');
+            Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table): void {
+                $table->dropIndex(TableName::namedIndex('legal_acceptances', 'legal_acceptances_acceptor_subject_lookup'));
             });
         }
 
@@ -115,25 +116,30 @@ return new class extends Migration
             || $shouldDropDocumentPublicationIdColumn
             || $shouldDropDocumentHashColumn
         ) {
-            Schema::table('legal_acceptances', function (Blueprint $table) use (
+            Schema::table(TableName::resolve('legal_acceptances'), function (Blueprint $table) use (
                 $hasDocumentPublicationForeignKey,
                 $shouldDropDocumentPublicationIdColumn,
                 $shouldDropDocumentHashColumn,
             ): void {
                 if ($hasDocumentPublicationForeignKey) {
-                    $table->dropForeign(['document_publication_id']);
+                    // A later migration replaces the conventionally named key with
+                    // a restricting one, so drop every key on the column by the
+                    // name the schema reports (SQLite has no names: drop by column).
+                    foreach ($this->documentPublicationForeignKeyNames() as $foreignKeyName) {
+                        $table->dropForeign($foreignKeyName ?? ['document_publication_id']);
+                    }
                 }
 
                 if (
                     $shouldDropDocumentPublicationIdColumn
-                    && Schema::hasColumn('legal_acceptances', 'document_publication_id')
+                    && Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_publication_id')
                 ) {
                     $table->dropColumn('document_publication_id');
                 }
 
                 if (
                     $shouldDropDocumentHashColumn
-                    && Schema::hasColumn('legal_acceptances', 'document_hash')
+                    && Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_hash')
                 ) {
                     $table->dropColumn('document_hash');
                 }
@@ -143,19 +149,31 @@ return new class extends Migration
 
     private function hasDocumentPublicationForeignKey(): bool
     {
-        if (! Schema::hasColumn('legal_acceptances', 'document_publication_id')) {
-            return false;
+        return $this->documentPublicationForeignKeyNames() !== [];
+    }
+
+    /**
+     * @return list<string|null>
+     */
+    private function documentPublicationForeignKeyNames(): array
+    {
+        if (! Schema::hasColumn(TableName::resolve('legal_acceptances'), 'document_publication_id')) {
+            return [];
         }
 
-        foreach (Schema::getForeignKeys('legal_acceptances') as $foreignKey) {
+        $names = [];
+
+        foreach (Schema::getForeignKeys(TableName::resolve('legal_acceptances')) as $foreignKey) {
             if (
                 ($foreignKey['columns'] ?? []) === ['document_publication_id']
-                && $foreignKey['foreign_table'] === 'document_lifecycle_publications'
+                && $foreignKey['foreign_table'] === TableName::resolve('document_lifecycle_publications')
             ) {
-                return true;
+                $name = $foreignKey['name'] ?? null;
+                $names[] = is_string($name) && $name !== '' ? $name : null;
             }
         }
 
-        return false;
+        // SQLite reports no names; one drop by column removes every key on it.
+        return in_array(null, $names, true) ? [null] : $names;
     }
 };

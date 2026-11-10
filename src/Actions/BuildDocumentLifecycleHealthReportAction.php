@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\DocumentLifecycle\Actions;
 
 use Capell\Core\Facades\CapellCore;
+use Capell\Core\Support\TableName;
 use Capell\DocumentLifecycle\Data\DocumentLifecycleHealthReportData;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
@@ -63,7 +64,7 @@ final class BuildDocumentLifecycleHealthReportAction
         $missingAcceptanceColumns = $this->missingAcceptanceColumns();
         $acceptanceColumnsPresent = $missingAcceptanceColumns === [];
 
-        if (Schema::hasTable('legal_acceptances') && ! $acceptanceColumnsPresent) {
+        if (Schema::hasTable(TableName::resolve('legal_acceptances')) && ! $acceptanceColumnsPresent) {
             $issues[] = sprintf(
                 'legal_acceptances is missing Document Lifecycle column(s): %s.',
                 implode(', ', $missingAcceptanceColumns),
@@ -111,7 +112,7 @@ final class BuildDocumentLifecycleHealthReportAction
     private function missingTables(): array
     {
         return array_values(array_filter(
-            self::REQUIRED_TABLES,
+            array_map(TableName::resolve(...), self::REQUIRED_TABLES),
             static fn (string $table): bool => ! Schema::hasTable($table),
         ));
     }
@@ -121,13 +122,13 @@ final class BuildDocumentLifecycleHealthReportAction
      */
     private function missingAcceptanceColumns(): array
     {
-        if (! Schema::hasTable('legal_acceptances')) {
+        if (! Schema::hasTable(TableName::resolve('legal_acceptances'))) {
             return self::REQUIRED_ACCEPTANCE_COLUMNS;
         }
 
         return array_values(array_filter(
             self::REQUIRED_ACCEPTANCE_COLUMNS,
-            static fn (string $column): bool => ! Schema::hasColumn('legal_acceptances', $column),
+            static fn (string $column): bool => ! Schema::hasColumn(TableName::resolve('legal_acceptances'), $column),
         ));
     }
 
@@ -139,7 +140,7 @@ final class BuildDocumentLifecycleHealthReportAction
         $protectedTables = CapellCore::getProtectedTables();
 
         return array_values(array_filter(
-            self::REQUIRED_TABLES,
+            array_map(TableName::resolve(...), self::REQUIRED_TABLES),
             static fn (string $table): bool => ! in_array($table, $protectedTables, true),
         ));
     }

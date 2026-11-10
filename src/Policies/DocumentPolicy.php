@@ -6,6 +6,7 @@ namespace Capell\DocumentLifecycle\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\DocumentLifecycle\Models\Document;
 use Illuminate\Foundation\Auth\User;
 use Throwable;
 
@@ -35,8 +36,14 @@ final class DocumentPolicy
         return $this->hasPermission($user, 'update');
     }
 
-    public function delete(User $user): bool
+    public function delete(User $user, ?Document $document = null): bool
     {
+        // A document with published versions is evidence for its acceptances; it
+        // can be archived but not deleted.
+        if ($document instanceof Document && $document->publications()->exists()) {
+            return false;
+        }
+
         return $this->hasPermission($user, 'delete');
     }
 

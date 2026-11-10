@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\DocumentLifecycle\Database\Factories\DocumentAcceptanceFactory;
+use Capell\DocumentLifecycle\Exceptions\PublicationEvidenceProtectedException;
+use Capell\DocumentLifecycle\Models\Builders\DocumentAcceptanceBuilder;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,8 +40,11 @@ use Override;
  * @property string|null $user_agent_hash
  * @property array<array-key, mixed>|null $metadata
  */
+#[UseEloquentBuilder(DocumentAcceptanceBuilder::class)]
 class DocumentAcceptance extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
@@ -84,6 +91,23 @@ class DocumentAcceptance extends Model
     public function publication(): BelongsTo
     {
         return $this->belongsTo(DocumentPublication::class, 'document_publication_id');
+    }
+
+    #[Override]
+    protected static function booted(): void
+    {
+        // Only clearing personal request data at the end of its retention period
+        // may change a recorded acceptance; the evidence itself never changes.
+        static::updating(static function (self $acceptance): void {
+            throw_unless(
+                DocumentAcceptanceBuilder::isPrivacyMinimisation($acceptance->getDirty(), $acceptance),
+                PublicationEvidenceProtectedException::acceptanceImmutable(),
+            );
+        });
+
+        static::deleting(static function (): never {
+            throw PublicationEvidenceProtectedException::acceptanceImmutable();
+        });
     }
 
     /**

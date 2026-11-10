@@ -1,0 +1,21 @@
+{
+    "create_document_lifecycle_documents_table": {
+        "names": [
+            "2026_05_10_190868_01_create_document_lifecycle_documents_table"
+        ],
+        "sha256": [
+            "0300374667dc7743be239233c9f60333170ed363cb3552fa77245d2c44b88dfc",
+            "94efd8f21d9182da8817f1f3de980ca6636dc53cc110ce05b83baf92b1346167"
+        ]
+    },
+    "create_document_lifecycle_publications_table": {
+        "names": [
+            "2026_05_10_190868_02_create_document_lifecycle_publications_table"
+        ],
+        "sha256": [
+            "06cee9a21c60ebebfd03718afc411f3b7e83723df7fecdbce30c5914783e7dea",
+            "5d077d47e1e82665fd263a9d559ac9c55cfcfa68a985245d8281e42e9ee59791",
+            "f19c5aecd61fe70bbf1444d0bb1e113d23f5bd97c8f838d3168821576e835850"
+        ]
+    }
+}
