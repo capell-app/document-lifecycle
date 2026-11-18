@@ -7,10 +7,12 @@ namespace Capell\DocumentLifecycle\Actions;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
+/** @method static bool run(Document|string $document, ?Model $subject) */
 final class RequiresDocumentReAcceptanceAction
 {
     use AsFake;
@@ -36,10 +38,24 @@ final class RequiresDocumentReAcceptanceAction
             return false;
         }
 
+        $types = array_values(array_unique([$subject->getMorphClass(), $subject::class]));
+
+        // An acceptance about the subject counts, and so does one the subject gave for
+        // itself without naming a separate subject (for example at sign-up).
         $latestAcceptance = DocumentAcceptance::query()
             ->where('document_key', $resolvedDocument->key)
-            ->where('subject_type', $subject->getMorphClass())
-            ->where('subject_id', $subject->getKey())
+            ->where(function (Builder $query) use ($subject, $types): void {
+                $query
+                    ->where(function (Builder $query) use ($subject, $types): void {
+                        $query->whereIn('subject_type', $types)->where('subject_id', $subject->getKey());
+                    })
+                    ->orWhere(function (Builder $query) use ($subject, $types): void {
+                        $query
+                            ->whereNull('subject_type')
+                            ->whereIn('acceptor_type', $types)
+                            ->where('acceptor_id', $subject->getKey());
+                    });
+            })
             ->latest('accepted_at')
             ->latest('id')
             ->first();

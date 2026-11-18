@@ -4,10 +4,10 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "c92ce184be4d91c372f35ca125ea25f6c1308599",
-                "commit": "c92ce184be4d91c372f35ca125ea25f6c1308599",
+                "ref": "HEAD",
+                "commit": "f901bd875b429a5e5f34871b9026aa398ed9c0ee",
                 "providers": {
-                    "Providers/DocumentLifecycleServiceProvider.php": "970fd7d72291515cc987bb7d43106ad68904eeed90a31d159fe2273d5bc7034a",
+                    "Providers/DocumentLifecycleServiceProvider.php": "b65a95fc8f5f3126b52e04b30701162bf31e079d09e24b009374bc48feaac567",
                     "Providers/MigrationMetadataServiceProvider.php": "32bcad4250d49c4c38d6730ca99a3a0070335053a4b48f73142073fccc49e95f"
                 },
                 "configure": null
@@ -28,9 +28,40 @@
                         }
                     ]
                 ],
+                "bindings": {
+                    "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor",
+                                "concrete": "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor"
+                            }
+                        ],
+                        "shared": true
+                    }
+                },
                 "commands": {
                     "capell:document-lifecycle:archive-expired": "Capell\\DocumentLifecycle\\Console\\Commands\\ArchiveExpiredDocumentsCommand"
                 },
+                "config-defaults": {
+                    "capell-document-lifecycle.php": {
+                        "reacceptance.documents": [],
+                        "reacceptance.enabled": false,
+                        "reacceptance.guard": null,
+                        "reacceptance.paths": "<path>",
+                        "reacceptance.routes": []
+                    }
+                },
+                "config-keys": [
+                    "capell-document-lifecycle",
+                    "capell-document-lifecycle.reacceptance",
+                    "capell-document-lifecycle.reacceptance.documents",
+                    "capell-document-lifecycle.reacceptance.enabled",
+                    "capell-document-lifecycle.reacceptance.guard",
+                    "capell-document-lifecycle.reacceptance.paths",
+                    "capell-document-lifecycle.reacceptance.routes"
+                ],
                 "config-values": {
                     "app.providers": [
                         "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider",
@@ -94,6 +125,11 @@
                         "Capell\\DocumentLifecycle\\Health\\DocumentLifecycleHealthCheck"
                     ]
                 ],
+                "middleware": {
+                    "aliases": {
+                        "document.acceptance": "Capell\\DocumentLifecycle\\Http\\Middleware\\RequireDocumentAcceptance"
+                    }
+                },
                 "models": {
                     "Document": "Capell\\DocumentLifecycle\\Models\\Document",
                     "DocumentAcceptance": "Capell\\DocumentLifecycle\\Models\\DocumentAcceptance",
@@ -225,6 +261,42 @@
                         }
                     }
                 },
+                "routes": [
+                    [
+                        "capell-document-lifecycle.acceptance.show",
+                        "document-acceptance",
+                        ["GET", "HEAD"],
+                        [
+                            "web",
+                            "signed",
+                            "throttle:capell-document-lifecycle-acceptance"
+                        ],
+                        "Capell\\DocumentLifecycle\\Http\\Controllers\\ShowDocumentAcceptanceController",
+                        {
+                            "as": "capell-document-lifecycle.acceptance.show",
+                            "domain": null,
+                            "prefix": "document-acceptance",
+                            "where": []
+                        }
+                    ],
+                    [
+                        "capell-document-lifecycle.acceptance.store",
+                        "document-acceptance",
+                        ["POST"],
+                        [
+                            "web",
+                            "signed",
+                            "throttle:capell-document-lifecycle-acceptance"
+                        ],
+                        "Capell\\DocumentLifecycle\\Http\\Controllers\\AcceptDocumentController",
+                        {
+                            "as": "capell-document-lifecycle.acceptance.store",
+                            "domain": null,
+                            "prefix": "document-acceptance",
+                            "where": []
+                        }
+                    ]
+                ],
                 "schedule": [
                     [
                         "'<php>' 'artisan' capell:document-lifecycle:archive-expired",
@@ -234,6 +306,22 @@
                         null
                     ]
                 ],
+                "tagged-consumers": {
+                    "capell.privacy.subject-eraser": [
+                        "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor"
+                    ],
+                    "capell.privacy.subject-exporter": [
+                        "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor"
+                    ]
+                },
+                "tags": {
+                    "capell.privacy.subject-eraser": [
+                        "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor"
+                    ],
+                    "capell.privacy.subject-exporter": [
+                        "Capell\\DocumentLifecycle\\Support\\Privacy\\DocumentAcceptancePrivacyContributor"
+                    ]
+                },
                 "views": {
                     "capell-document-lifecycle": ["<package>/resources/views"]
                 }
@@ -242,6 +330,24 @@
                 "commands": {
                     "capell:document-lifecycle:archive-expired": "Capell\\DocumentLifecycle\\Console\\Commands\\ArchiveExpiredDocumentsCommand"
                 },
+                "config-defaults": {
+                    "capell-document-lifecycle.php": {
+                        "reacceptance.documents": [],
+                        "reacceptance.enabled": false,
+                        "reacceptance.guard": null,
+                        "reacceptance.paths": "<path>",
+                        "reacceptance.routes": []
+                    }
+                },
+                "config-keys": [
+                    "capell-document-lifecycle",
+                    "capell-document-lifecycle.reacceptance",
+                    "capell-document-lifecycle.reacceptance.documents",
+                    "capell-document-lifecycle.reacceptance.enabled",
+                    "capell-document-lifecycle.reacceptance.guard",
+                    "capell-document-lifecycle.reacceptance.paths",
+                    "capell-document-lifecycle.reacceptance.routes"
+                ],
                 "config-values": {
                     "app.providers": [
                         "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider",

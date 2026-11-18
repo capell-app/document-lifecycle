@@ -77,6 +77,9 @@ return [
     'portal' => [
         'accepted_status' => 'Accepted',
         'acceptance_description' => 'Accepted version :version.',
+        're_acceptance_status' => 'New version to accept',
+        're_acceptance_description' => 'A new version was published after you accepted this document. Read it and accept it to keep your agreement current.',
+        'review_and_accept' => 'Review and accept',
     ],
     'status' => [
         'draft' => 'Draft',

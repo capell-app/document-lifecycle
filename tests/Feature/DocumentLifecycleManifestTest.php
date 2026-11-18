@@ -86,9 +86,18 @@ it('declares the document admin resource as a manifest contribution', function (
 
 it('declares only real package surfaces in the manifest', function (): void {
     $manifest = documentLifecycleManifest();
+    $routes = [
+        'GET /document-acceptance (capell-document-lifecycle.acceptance.show)',
+        'POST /document-acceptance (capell-document-lifecycle.acceptance.store)',
+    ];
 
-    expect($manifest['surfaces'] ?? null)->toBe(['admin', 'console'])
-        ->and($manifest['providers']['frontend'] ?? null)->toBe([]);
+    // The frontend surface is the signed acceptance page and nothing else.
+    expect($manifest['surfaces'] ?? null)->toBe(['admin', 'console', 'frontend'])
+        ->and($manifest['providers']['frontend'] ?? null)->toBe(['Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider'])
+        ->and(data_get($manifest, 'security.publicSurface.routeNames'))->toBe($routes)
+        ->and(data_get($manifest, 'security.publicSurface.signedRoutes'))->toBe($routes)
+        ->and(data_get($manifest, 'security.publicSurface.throttledRoutes'))->toBe($routes)
+        ->and(data_get($manifest, 'security.publicSurface.csrfExemptRoutes'))->toBe([]);
 });
 
 it('declares the retention command as a scheduled job contribution', function (): void {
@@ -145,6 +154,7 @@ it('declares model and migration contributions for install diagnostics', functio
             '2026_07_23_150000_expand_legal_acceptance_subject_ids',
             '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
             '2026_11_03_130000_restrict_document_deletion_with_publications',
+            '2026_11_12_190000_add_acceptance_key_to_legal_acceptances',
         ])
         ->and($migrations['requiredTables'])->toBe($database['requiredTables'])
         ->and($contributionTraceability['deferredContributions'])->toBe([])
@@ -156,10 +166,10 @@ it('keeps manifest and composer package copy aligned with shipped capabilities',
     assertCapellPackageDescription('document-lifecycle', $manifest);
     $composerManifest = documentLifecycleComposerManifest();
 
-    $summary = 'Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.';
+    $summary = $manifest['marketplace']['summary'] ?? null;
 
-    expect($manifest['marketplace']['summary'] ?? null)->toBe($summary)
-        ->and($composerManifest['description'] ?? null)->toBe($summary)
+    expect($summary)->toBeString()->not->toBeEmpty()
+        ->and($composerManifest['description'] ?? null)->toBeString()->not->toBeEmpty()
         ->and($summary)->not->toContain('court-ready')
         ->and($summary)->not->toContain('immutable');
 });

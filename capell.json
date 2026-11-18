@@ -6,21 +6,21 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "description": "Manage controlled documents with immutable, versioned publications, content hashes and acceptance history. Integrate publication records with Publishing Studio and expose relevant history through Customer Portal.",
+    "description": "Keeps every published version of a policy or contract unchanged and records who accepted it, from the admin or by the person themselves.",
     "product": {
         "group": "Capell Publishing",
         "tier": "premium",
         "bundle": "publishing"
     },
     "namespace": "Capell\\DocumentLifecycle",
-    "surfaces": ["admin", "console"],
+    "surfaces": ["admin", "console", "frontend"],
     "dependencies": {
         "requires": [
             "capell-app/admin",
             "capell-app/core",
             "capell-app/publishing-studio"
         ],
-        "supports": ["capell-app/customer-portal"],
+        "supports": ["capell-app/customer-portal", "capell-app/privacy-center"],
         "conflicts": []
     },
     "providers": {
@@ -34,7 +34,9 @@
         "admin": [
             "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
         ],
-        "frontend": []
+        "frontend": [
+            "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
+        ]
     },
     "contributes": [
         {
@@ -73,13 +75,18 @@
                 "2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table",
                 "2026_07_23_150000_expand_legal_acceptance_subject_ids",
                 "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle",
-                "2026_11_03_130000_restrict_document_deletion_with_publications"
+                "2026_11_03_130000_restrict_document_deletion_with_publications",
+                "2026_11_12_190000_add_acceptance_key_to_legal_acceptances"
             ],
             "requiredTables": [
                 "document_lifecycle_documents",
                 "document_lifecycle_publications",
                 "legal_acceptances"
             ]
+        },
+        {
+            "type": "route",
+            "class": "Capell\\DocumentLifecycle\\Manifest\\DocumentAcceptanceRoutesContribution"
         }
     ],
     "database": {
@@ -120,13 +127,22 @@
     "security": {
         "riskTier": "standard",
         "publicSurface": {
-            "routeNames": [],
-            "auth": "none",
+            "routeNames": [
+                "GET /document-acceptance (capell-document-lifecycle.acceptance.show)",
+                "POST /document-acceptance (capell-document-lifecycle.acceptance.store)"
+            ],
+            "auth": "public",
             "csrfExemptRoutes": [],
-            "signedRoutes": [],
+            "signedRoutes": [
+                "GET /document-acceptance (capell-document-lifecycle.acceptance.show)",
+                "POST /document-acceptance (capell-document-lifecycle.acceptance.store)"
+            ],
             "tokenizedRoutes": [],
             "webhookRoutes": [],
-            "throttledRoutes": []
+            "throttledRoutes": [
+                "GET /document-acceptance (capell-document-lifecycle.acceptance.show)",
+                "POST /document-acceptance (capell-document-lifecycle.acceptance.store)"
+            ]
         },
         "sensitiveData": {
             "encryptedFields": [],
@@ -195,48 +211,53 @@
         "privateDocsRequested": true
     },
     "marketplace": {
-        "summary": "Version-pinned acceptance evidence for controlled documents in Capell: register documents, publish hashed versions from admin or Publishing Studio, and record who accepted which version and when.",
-        "problem": "Our compliance team cannot readily establish which document version someone accepted.",
-        "outcome": "Our team has a record of published document versions and their acceptance history.",
+        "summary": "Stores each published version of a document with a fingerprint, compares versions and records acceptances that cannot be edited later.",
+        "description": "Store dated versions of policies, terms and contracts that cannot be changed after publication, and compare the text of each version with the one before. Staff can record their acceptance in the admin, and customers and visitors can accept through a private link, with Customer Portal offering signed-in customers newer versions. Optional acceptance checks can pause signed-in users until they accept a chosen document, and these start switched off and never stop guests. Download acceptance records as a spreadsheet or a signed file.",
+        "problem": "You can't prove which text was in force when someone says they never agreed.",
+        "outcome": "You can show the exact version, who accepted it and when, in a file.",
         "faq": [
             {
-                "question": "What evidence is kept for each publication?",
-                "answer": "Published versions are immutable and carry content hashes, with an acceptance history for each version."
+                "question": "Can I fix a typo in a version I have already published?",
+                "answer": "No. A published version keeps its exact words and a fingerprint of that text, and it can't be edited or deleted, so publish a new version. A document that has versions can be archived but not removed."
             },
             {
-                "question": "When might a document require acceptance again?",
-                "answer": "A changed document can require acceptance again."
+                "question": "Will customers be asked to accept a new version?",
+                "answer": "With Customer Portal, signed-in customers are offered newer versions of documents they accepted before. Your developer can also require signed-in users to accept chosen documents. That is off by default and leaves guests alone."
             },
             {
-                "question": "Who can see document history?",
-                "answer": "An optional Customer Portal contribution exposes relevant history to signed-in customers."
+                "question": "Does the review date remind anyone to look at a document?",
+                "answer": "No. A review date is shown for reference and starts no tasks, so put a reminder in your own calendar."
+            },
+            {
+                "question": "Can I see who still needs to accept the latest version?",
+                "answer": "Partly. The outstanding export lists people whose latest acceptance was of an older version. People who have never accepted are not in it, so follow those up from your own audience list."
             }
         ],
         "screenshots": [
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
-                "alt": "Document Lifecycle extension preview image",
-                "caption": "Document Lifecycle extension preview"
+                "alt": "Marketplace card titled Document Lifecycle with two admin windows beside a version, publish and accept diagram",
+                "caption": "The card that represents Document Lifecycle on its Marketplace listing."
             },
             {
                 "path": "docs/screenshots/controlled-documents-index.png",
-                "alt": "Document Lifecycle controlled documents index in Capell admin",
-                "caption": "Controlled documents index"
+                "alt": "Controlled Documents list with one active privacy notice, its publication count and Edit and Publish version links",
+                "caption": "Register a document here, then publish a version from its row."
             },
             {
                 "path": "docs/screenshots/controlled-document-edit.png",
-                "alt": "Document Lifecycle controlled document edit form in Capell admin",
-                "caption": "Controlled document edit form"
+                "alt": "Edit form for a privacy notice with title, status, review and expiry dates and Publications and Acceptances tabs",
+                "caption": "Each document has its own page with tabs for its versions and its acceptances."
             },
             {
                 "path": "docs/screenshots/controlled-document-publications.png",
-                "alt": "Document Lifecycle publications relation manager with version and hash evidence",
-                "caption": "Document publications"
+                "alt": "Publications tab listing version v1.0 with a shortened text fingerprint, a publish date and a download link",
+                "caption": "Every published version is listed with its fingerprint, and the difference can be downloaded."
             },
             {
                 "path": "docs/screenshots/controlled-document-acceptances.png",
-                "alt": "Document Lifecycle acceptances relation manager with actor and version evidence",
-                "caption": "Document acceptances"
+                "alt": "Acceptances tab with three v1.0 records, export buttons and a signed download link on each row",
+                "caption": "Export acceptances or the people on an older version, and download a signed file per record."
             }
         ],
         "categories": ["admin", "console", "operations"]

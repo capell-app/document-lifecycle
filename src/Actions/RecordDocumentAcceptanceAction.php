@@ -31,6 +31,7 @@ final class RecordDocumentAcceptanceAction
         array $metadata = [],
         ?string $ipAddress = null,
         ?string $userAgent = null,
+        ?string $acceptanceKey = null,
     ): DocumentAcceptance {
         $acceptedAt ??= now();
         $publication = ResolveLatestDocumentPublicationAction::run($documentKey);
@@ -65,6 +66,7 @@ final class RecordDocumentAcceptanceAction
             'ip_hash' => $this->hashNullable($ipAddress),
             'user_agent_hash' => $this->hashNullable($userAgent),
             'metadata' => $metadata === [] ? null : $metadata,
+            'acceptance_key' => $acceptanceKey,
         ]);
     }
 

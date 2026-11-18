@@ -46,7 +46,7 @@ This guide is for staff who manage controlled documents and owners setting the a
 
 1. Open the document's **Acceptances** tab.
 2. Review the recorded acceptances and their publication versions. **Record acceptance** records the signed-in administrator against the latest publication; it does not prove that everybody has read the policy or route approval tasks.
-3. Use **Export evidence CSV** for recorded evidence or the outstanding-acceptance report for follow-up. Arrange any wider acceptance process through your organisation’s workflow.
+3. Use **Export evidence CSV** for recorded evidence or the outstanding-acceptance report for follow-up. Customers and visitors can accept through private signed links. Developers can also enable `document.acceptance` on selected routes to require signed-in users to accept current documents before continuing; it is disabled by default and guests pass through. See the [configuration and route example](acceptance.md#require-acceptance-before-continuing).
 
 ![Confirm which version a person or workflow accepted and when that acceptance was recorded.](screenshots/controlled-document-acceptances.png)
 

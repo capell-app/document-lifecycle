@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\DocumentLifecycle\Filament\Resources\Documents;
 
 use BackedEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\DocumentLifecycle\Actions\ArchiveDocumentAction;
 use Capell\DocumentLifecycle\Actions\PublishDocumentAction;
@@ -167,9 +168,9 @@ final class DocumentResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return (string) __('capell-admin::navigation.group_workflow');
+        return NavigationGroupEnum::Business;
     }
 
     #[Override]

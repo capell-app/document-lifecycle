@@ -1,0 +1,116 @@
+[
+    {
+        "claim": "Your policies, terms and contracts keep a record of every published version, which lets you show which text was in force and, where your site records it, who accepted it.",
+        "evidence": [
+            "src/Actions/PublishDocumentAction.php",
+            "src/Models/DocumentPublication.php",
+            "src/Actions/RecordDocumentAcceptanceAction.php"
+        ]
+    },
+    {
+        "claim": "Publishing Studio is needed for Document Lifecycle to run.",
+        "evidence": [
+            "capell.json",
+            "composer.json",
+            "src/Providers/DocumentLifecycleServiceProvider.php"
+        ]
+    },
+    {
+        "claim": "Staff register a policy, terms page or contract in the admin, then paste in each new version and press Publish version.",
+        "evidence": [
+            "src/Filament/Resources/Documents/DocumentResource.php",
+            "resources/lang/en/navigation.php"
+        ]
+    },
+    {
+        "claim": "Each version is stored exactly as published, with a fingerprint of its words, and it can't be edited or deleted.",
+        "evidence": [
+            "src/Actions/PublishDocumentAction.php",
+            "src/Actions/ComputeDocumentContentHashAction.php",
+            "src/Models/DocumentPublication.php"
+        ]
+    },
+    {
+        "claim": "A document that has versions can be archived but not removed.",
+        "evidence": [
+            "src/Policies/DocumentPolicy.php",
+            "database/migrations/2026_11_03_130000_restrict_document_deletion_with_publications.php",
+            "src/Filament/Resources/Documents/DocumentResource.php"
+        ]
+    },
+    {
+        "claim": "Compare with previous shows the changed lines, and the full difference can be downloaded.",
+        "evidence": [
+            "src/Filament/Resources/Documents/RelationManagers/PublicationsRelationManager.php",
+            "src/Actions/BuildDocumentPublicationComparisonAction.php",
+            "src/Actions/BuildDocumentPublicationDiffAction.php",
+            "resources/lang/en/navigation.php"
+        ]
+    },
+    {
+        "claim": "In the admin, Record acceptance logs the signed-in staff member as accepting the latest published version.",
+        "evidence": [
+            "src/Filament/Resources/Documents/DocumentResource.php",
+            "src/Actions/RecordDocumentAcceptanceAction.php",
+            "src/Actions/ResolveLatestDocumentPublicationAction.php"
+        ]
+    },
+    {
+        "claim": "Customers and visitors can also accept for themselves. Your code sends a person a private link to a page showing the latest version's text, and they tick a box to accept it.",
+        "evidence": [
+            "routes/web.php",
+            "src/Http/Controllers/ShowDocumentAcceptanceController.php",
+            "src/Http/Controllers/AcceptDocumentController.php",
+            "src/Actions/AcceptDocumentFromLinkAction.php",
+            "tests/Feature/DocumentAcceptanceLinkTest.php"
+        ]
+    },
+    {
+        "claim": "With Customer Portal installed, a signed-in customer is offered that page when a document they accepted has a newer version.",
+        "evidence": [
+            "src/Actions/CreateDocumentAcceptanceUrlAction.php",
+            "src/Actions/RequiresDocumentReAcceptanceAction.php",
+            "src/Support/CustomerPortal/DocumentLifecyclePortalSelfServiceItemProvider.php"
+        ]
+    },
+    {
+        "claim": "A recorded acceptance can't be altered afterwards.",
+        "evidence": [
+            "src/Models/DocumentAcceptance.php",
+            "src/Models/Builders/DocumentAcceptanceBuilder.php"
+        ]
+    },
+    {
+        "claim": "A review date can be set and is shown, but it sets nothing in motion.",
+        "evidence": [
+            "src/Filament/Resources/Documents/DocumentResource.php",
+            "src/Models/Document.php"
+        ]
+    },
+    {
+        "claim": "Each document's Acceptances tab gives an auditor a spreadsheet of who accepted which version, and a signed file for any single row.",
+        "evidence": [
+            "src/Filament/Resources/Documents/RelationManagers/AcceptancesRelationManager.php",
+            "src/Actions/BuildDocumentAcceptanceEvidenceCsvAction.php",
+            "src/Actions/BuildDocumentAcceptanceCertificateAction.php",
+            "resources/lang/en/navigation.php"
+        ]
+    },
+    {
+        "claim": "An optional route middleware can require signed-in users to accept selected documents before continuing, including when a newer version replaces one they accepted.",
+        "evidence": [
+            "src/Http/Middleware/RequireDocumentAcceptance.php",
+            "src/Actions/ResolveRequiredDocumentAcceptanceAction.php",
+            "src/Actions/RequiresDocumentReAcceptanceAction.php",
+            "tests/Feature/DocumentReAcceptanceGateTest.php"
+        ]
+    },
+    {
+        "claim": "It is disabled by default and leaves guests alone.",
+        "evidence": [
+            "config/capell-document-lifecycle.php",
+            "src/Http/Middleware/RequireDocumentAcceptance.php",
+            "tests/Feature/DocumentReAcceptanceGateTest.php"
+        ]
+    }
+]

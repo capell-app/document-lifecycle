@@ -6,14 +6,18 @@ namespace Capell\DocumentLifecycle\Providers;
 
 use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Core\Contracts\Privacy\PrivacySubjectExporter;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
+use Capell\Core\Support\Packages\RouteGroupIsolation;
+use Capell\Core\Support\Privacy\PrivacySubjectRegistry;
 use Capell\Core\Support\TableName;
 use Capell\CustomerPortal\Contracts\PortalSelfServiceItemProvider;
 use Capell\CustomerPortal\Support\PortalSelfServiceItemRegistry;
 use Capell\DocumentLifecycle\Actions\PublishDocumentFromPublishingRevisionAction;
 use Capell\DocumentLifecycle\Console\Commands\ArchiveExpiredDocumentsCommand;
 use Capell\DocumentLifecycle\Enums\ResourceEnum;
+use Capell\DocumentLifecycle\Http\Middleware\RequireDocumentAcceptance;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
 use Capell\DocumentLifecycle\Models\DocumentPublication;
@@ -21,10 +25,15 @@ use Capell\DocumentLifecycle\Policies\DocumentAcceptancePolicy;
 use Capell\DocumentLifecycle\Policies\DocumentPolicy;
 use Capell\DocumentLifecycle\Policies\DocumentPublicationPolicy;
 use Capell\DocumentLifecycle\Support\CustomerPortal\DocumentLifecyclePortalSelfServiceItemProvider;
+use Capell\DocumentLifecycle\Support\Privacy\DocumentAcceptancePrivacyContributor;
 use Capell\PublishingStudio\Models\PublishingRevision;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Override;
 use Spatie\LaravelPackageTools\Package;
 
@@ -39,6 +48,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
     {
         $package
             ->name(self::$name)
+            ->hasConfigFile('capell-document-lifecycle')
             ->hasTranslations()
             ->hasViews()
             ->hasMigrations([
@@ -49,6 +59,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 '2026_07_23_150000_expand_legal_acceptance_subject_ids',
                 '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
                 '2026_11_03_130000_restrict_document_deletion_with_publications',
+                '2026_11_12_190000_add_acceptance_key_to_legal_acceptances',
             ])
             ->hasCommand(ArchiveExpiredDocumentsCommand::class);
     }
@@ -69,7 +80,13 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
             ->registerMorphMap()
             ->registerProtectedTables()
             ->registerCustomerPortalIntegrations()
-            ->registerPublishingRevisionListener();
+            ->registerPublishingRevisionListener()
+            ->registerAcceptanceRoutes();
+
+        if (interface_exists(PrivacySubjectExporter::class)) {
+            $this->app->singleton(DocumentAcceptancePrivacyContributor::class);
+            $this->app->tag([DocumentAcceptancePrivacyContributor::class], [PrivacySubjectRegistry::EXPORTER_TAG, PrivacySubjectRegistry::ERASER_TAG]);
+        }
 
         $this->registerSchedule(static function (Schedule $schedule): void {
             $schedule->command('capell:document-lifecycle:archive-expired')
@@ -150,6 +167,31 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
         }
 
         $registry->register('document-lifecycle.acceptances', DocumentLifecyclePortalSelfServiceItemProvider::class);
+
+        return $this;
+    }
+
+    private function registerAcceptanceRoutes(): self
+    {
+        $this->app->make(Router::class)->aliasMiddleware('document.acceptance', RequireDocumentAcceptance::class);
+
+        // Submissions are tighter than reads; both are keyed by link and client so one
+        // leaked link cannot be hammered and one client cannot cycle many links fast.
+        RateLimiter::for('capell-document-lifecycle-acceptance', static function (Request $request): array {
+            $link = hash('sha256', $request->query->getString('link'));
+            $ip = $request->ip() ?? 'unknown';
+
+            return $request->isMethod('POST')
+                ? [
+                    Limit::perMinute(10)->by('document-acceptance:post:' . $link . '|' . $ip),
+                    Limit::perMinute(30)->by('document-acceptance:post-ip:' . $ip),
+                ]
+                : [Limit::perMinute(60)->by('document-acceptance:get:' . $link . '|' . $ip)];
+        });
+
+        RouteGroupIsolation::run($this->app->make(Router::class), function (): void {
+            $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
+        });
 
         return $this;
     }

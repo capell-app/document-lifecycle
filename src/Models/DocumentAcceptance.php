@@ -39,6 +39,7 @@ use Override;
  * @property string|null $ip_hash
  * @property string|null $user_agent_hash
  * @property array<array-key, mixed>|null $metadata
+ * @property string|null $acceptance_key
  */
 #[UseEloquentBuilder(DocumentAcceptanceBuilder::class)]
 class DocumentAcceptance extends Model
@@ -67,6 +68,7 @@ class DocumentAcceptance extends Model
         'ip_hash',
         'user_agent_hash',
         'metadata',
+        'acceptance_key',
     ];
 
     /**
