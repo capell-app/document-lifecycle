@@ -13,7 +13,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.66",
+        "capell-app/admin": "^1.0.78",
         "capell-app/core": "^1.0.78",
         "capell-app/publishing-studio": "^1.0"
     },
@@ -21,6 +21,7 @@
         "capell-app/privacy-center": "<1.1.10"
     },
     "suggest": {
+        "capell-app/customer-portal": "Lists document acceptances in the Customer Portal self-service area.",
         "capell-app/privacy-center": "Includes document acceptances in privacy request exports and minimisation."
     },
     "autoload": {

@@ -27,9 +27,7 @@
         "metadata": [
             "Capell\\DocumentLifecycle\\Providers\\MigrationMetadataServiceProvider"
         ],
-        "install": [
-            "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"
-        ],
+        "install": [],
         "runtime": [],
         "admin": [
             "Capell\\DocumentLifecycle\\Providers\\DocumentLifecycleServiceProvider"

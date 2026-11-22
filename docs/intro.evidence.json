@@ -70,7 +70,7 @@
         "evidence": [
             "src/Actions/CreateDocumentAcceptanceUrlAction.php",
             "src/Actions/RequiresDocumentReAcceptanceAction.php",
-            "src/Support/CustomerPortal/DocumentLifecyclePortalSelfServiceItemProvider.php"
+            "src/Bridges/CustomerPortal/DocumentLifecyclePortalSelfServiceItemProvider.php"
         ]
     },
     {

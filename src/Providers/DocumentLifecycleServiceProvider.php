@@ -12,9 +12,9 @@ use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\Core\Support\Privacy\PrivacySubjectRegistry;
 use Capell\Core\Support\TableName;
-use Capell\CustomerPortal\Contracts\PortalSelfServiceItemProvider;
 use Capell\CustomerPortal\Support\PortalSelfServiceItemRegistry;
 use Capell\DocumentLifecycle\Actions\PublishDocumentFromPublishingRevisionAction;
+use Capell\DocumentLifecycle\Bridges\CustomerPortal\DocumentLifecyclePortalSelfServiceItemProvider;
 use Capell\DocumentLifecycle\Console\Commands\ArchiveExpiredDocumentsCommand;
 use Capell\DocumentLifecycle\Enums\ResourceEnum;
 use Capell\DocumentLifecycle\Http\Middleware\RequireDocumentAcceptance;
@@ -24,7 +24,6 @@ use Capell\DocumentLifecycle\Models\DocumentPublication;
 use Capell\DocumentLifecycle\Policies\DocumentAcceptancePolicy;
 use Capell\DocumentLifecycle\Policies\DocumentPolicy;
 use Capell\DocumentLifecycle\Policies\DocumentPublicationPolicy;
-use Capell\DocumentLifecycle\Support\CustomerPortal\DocumentLifecyclePortalSelfServiceItemProvider;
 use Capell\DocumentLifecycle\Support\Privacy\DocumentAcceptancePrivacyContributor;
 use Capell\PublishingStudio\Models\PublishingRevision;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -154,8 +153,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
 
     private function registerCustomerPortalIntegrations(): self
     {
-        if (! class_exists(PortalSelfServiceItemRegistry::class)
-            || ! interface_exists(PortalSelfServiceItemProvider::class)) {
+        if (! CapellCore::isPackageAvailable('capell-app/customer-portal')) {
             return $this;
         }
 

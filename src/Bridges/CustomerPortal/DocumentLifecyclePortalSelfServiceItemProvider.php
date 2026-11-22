@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DocumentLifecycle\Support\CustomerPortal;
+namespace Capell\DocumentLifecycle\Bridges\CustomerPortal;
 
 use Capell\CustomerPortal\Contracts\PortalSelfServiceItemProvider;
 use Capell\CustomerPortal\Data\PortalSelfServiceItemData;

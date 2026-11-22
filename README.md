@@ -10,9 +10,9 @@ Record acceptance logs the signed-in staff member's acceptance of the latest ver
 
 A review date is shown for reference and starts no tasks. The Acceptances tab lets you download a spreadsheet of who accepted each version, or a signed file for one record.
 
-- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/extensions/document-lifecycle).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/extensions/document-lifecycle).
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.78`, `capell-app/publishing-studio ^1.0`.
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/document-lifecycle).
+- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/document-lifecycle).
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.78`, `capell-app/publishing-studio ^1.0`.
 - **Install:** `composer require capell-app/document-lifecycle`.
 
 ## Quick Start
@@ -31,7 +31,7 @@ Publication, hashing, acceptance, and re-acceptance rules are implemented as Act
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.78`, `capell-app/publishing-studio ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.78`, `capell-app/publishing-studio ^1.0`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:document-lifecycle:archive-expired (daily; package registered)`.
