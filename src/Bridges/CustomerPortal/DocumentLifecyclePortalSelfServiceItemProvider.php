@@ -4,19 +4,32 @@ declare(strict_types=1);
 
 namespace Capell\DocumentLifecycle\Bridges\CustomerPortal;
 
+use Capell\Core\Facades\CapellCore;
 use Capell\CustomerPortal\Contracts\PortalSelfServiceItemProvider;
 use Capell\CustomerPortal\Data\PortalSelfServiceItemData;
 use Capell\CustomerPortal\Enums\PortalSelfServiceItemType;
 use Capell\CustomerPortal\Models\PortalAccount;
+use Capell\CustomerPortal\Support\PortalSelfServiceItemRegistry;
 use Capell\DocumentLifecycle\Actions\CreateDocumentAcceptanceUrlAction;
 use Capell\DocumentLifecycle\Actions\RequiresDocumentReAcceptanceAction;
 use Capell\DocumentLifecycle\Enums\DocumentStatusEnum;
 use Capell\DocumentLifecycle\Models\Document;
 use Capell\DocumentLifecycle\Models\DocumentAcceptance;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Builder;
 
 final class DocumentLifecyclePortalSelfServiceItemProvider implements PortalSelfServiceItemProvider
 {
+    /** Lists this package in the Customer Portal self-service area, only when Customer Portal is installed. */
+    public static function register(Application $app): void
+    {
+        if (! CapellCore::isPackageAvailable('capell-app/customer-portal')) {
+            return;
+        }
+
+        $app->make(PortalSelfServiceItemRegistry::class)->register('document-lifecycle.acceptances', self::class);
+    }
+
     /**
      * @return iterable<PortalSelfServiceItemData>
      */

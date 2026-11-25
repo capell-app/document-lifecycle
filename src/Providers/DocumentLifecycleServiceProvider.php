@@ -12,7 +12,6 @@ use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\Core\Support\Privacy\PrivacySubjectRegistry;
 use Capell\Core\Support\TableName;
-use Capell\CustomerPortal\Support\PortalSelfServiceItemRegistry;
 use Capell\DocumentLifecycle\Actions\PublishDocumentFromPublishingRevisionAction;
 use Capell\DocumentLifecycle\Bridges\CustomerPortal\DocumentLifecyclePortalSelfServiceItemProvider;
 use Capell\DocumentLifecycle\Console\Commands\ArchiveExpiredDocumentsCommand;
@@ -157,14 +156,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
             return $this;
         }
 
-        /** @var object $registry */
-        $registry = $this->app->make(PortalSelfServiceItemRegistry::class);
-
-        if (! method_exists($registry, 'register')) {
-            return $this;
-        }
-
-        $registry->register('document-lifecycle.acceptances', DocumentLifecyclePortalSelfServiceItemProvider::class);
+        DocumentLifecyclePortalSelfServiceItemProvider::register($this->app);
 
         return $this;
     }
