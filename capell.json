@@ -6,6 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
+    "launchStatus": "preview",
     "description": "Keeps every published version of a policy or contract unchanged and records who accepted it, from the admin or by the person themselves.",
     "product": {
         "group": "Capell Publishing",
