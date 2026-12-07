@@ -425,3 +425,45 @@ it('bounds memory while previewing many short changed lines', function (): void 
         ->and($comparison->changes[199]->after)->toBe('x')
         ->and($previewMemory)->toBeLessThan(32 * 1024 * 1024);
 });
+
+it('splits the controlled document list into review due, expired and draft tabs with badges', function (): void {
+    test()->actingAsAdmin();
+
+    $reviewDue = Document::factory()->active()->create(['key' => 'review-due', 'review_due_at' => now()->subDay()]);
+    $reviewLater = Document::factory()->active()->create(['key' => 'review-later', 'review_due_at' => now()->addMonth()]);
+    $expired = Document::factory()->active()->create(['key' => 'expired', 'expires_at' => now()->subDay()]);
+    $archivedExpired = Document::factory()->archived()->create(['key' => 'archived-expired', 'expires_at' => now()->subDay()]);
+    $draft = Document::factory()->draft()->create(['key' => 'draft']);
+
+    $list = livewire(ListDocuments::class)
+        ->assertSeeText([
+            __('capell-document-lifecycle::navigation.tabs.all'),
+            __('capell-document-lifecycle::navigation.tabs.review_due'),
+            __('capell-document-lifecycle::navigation.tabs.expired'),
+            __('capell-document-lifecycle::navigation.status.draft'),
+        ]);
+
+    $page = $list->instance();
+
+    throw_unless($page instanceof ListDocuments, LogicException::class);
+
+    $tabs = $page->getCachedTabs();
+    expect($tabs['review_due']->getBadge())->toEqual(1)
+        ->and($tabs['expired']->getBadge())->toEqual(1)
+        ->and($tabs['draft']->getBadge())->toBeNull();
+
+    $list->set('activeTab', 'review_due')
+        ->assertCanSeeTableRecords([$reviewDue])
+        ->assertCanNotSeeTableRecords([$reviewLater, $expired, $archivedExpired, $draft]);
+
+    $list->set('activeTab', 'expired')
+        ->assertCanSeeTableRecords([$expired])
+        ->assertCanNotSeeTableRecords([$reviewDue, $reviewLater, $archivedExpired, $draft]);
+
+    $list->set('activeTab', 'draft')
+        ->assertCanSeeTableRecords([$draft])
+        ->assertCanNotSeeTableRecords([$reviewDue, $reviewLater, $expired, $archivedExpired]);
+
+    $list->set('activeTab', 'all')
+        ->assertCanSeeTableRecords([$reviewDue, $reviewLater, $expired, $archivedExpired, $draft]);
+});

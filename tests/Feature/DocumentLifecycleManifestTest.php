@@ -155,6 +155,7 @@ it('declares model and migration contributions for install diagnostics', functio
             '2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle',
             '2026_11_03_130000_restrict_document_deletion_with_publications',
             '2026_11_12_190000_add_acceptance_key_to_legal_acceptances',
+            '2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names',
         ])
         ->and($migrations['requiredTables'])->toBe($database['requiredTables'])
         ->and($contributionTraceability['deferredContributions'])->toBe([])

@@ -81,6 +81,11 @@ return [
         're_acceptance_description' => 'Nach Ihrer Zustimmung wurde eine neue Version dieses Dokuments veröffentlicht. Lesen Sie sie und stimmen Sie ihr zu, damit Ihre Zustimmung aktuell bleibt.',
         'review_and_accept' => 'Prüfen und akzeptieren',
     ],
+    'tabs' => [
+        'all' => 'Alle',
+        'review_due' => 'Prüfung fällig',
+        'expired' => 'Abgelaufen',
+    ],
     'status' => [
         'draft' => 'Entwurf',
         'active' => 'Aktiv',

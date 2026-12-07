@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create(TableName::resolve('document_lifecycle_publications'), function (Blueprint $table): void {
             $table->id();
             $table->foreignId('document_id')->constrained(TableName::resolve('document_lifecycle_documents'))->cascadeOnDelete();
-            $table->unsignedBigInteger('published_revision_id')->nullable()->index();
+            $table->unsignedBigInteger('published_revision_id')->nullable()->index(TableName::index('document_lifecycle_publications', 'published_revision_id', 'index'));
             $table->string('version_label');
             $table->string('content_hash', 64);
             $table->nullableMorphs('published_actor', TableName::namedIndex('document_lifecycle_publications', 'document_lifecycle_publications_actor_idx'));
@@ -26,9 +26,9 @@ return new class extends Migration
             $table->json('metadata')->nullable();
             $table->timestamps();
 
-            $table->unique(['document_id', 'version_label']);
-            $table->index(['document_id', 'published_at']);
-            $table->index(['document_id', 'content_hash']);
+            $table->unique(['document_id', 'version_label'], TableName::index('document_lifecycle_publications', ['document_id', 'version_label'], 'unique'));
+            $table->index(['document_id', 'published_at'], TableName::index('document_lifecycle_publications', ['document_id', 'published_at'], 'index'));
+            $table->index(['document_id', 'content_hash'], TableName::index('document_lifecycle_publications', ['document_id', 'content_hash'], 'index'));
         });
     }
 

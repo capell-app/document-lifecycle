@@ -36,6 +36,7 @@ Document Lifecycle is an **Available** Capell package in the **Capell Publishing
 - `packages/document-lifecycle/database/migrations/2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle.php`
 - `packages/document-lifecycle/database/migrations/2026_11_03_130000_restrict_document_deletion_with_publications.php`
 - `packages/document-lifecycle/database/migrations/2026_11_12_190000_add_acceptance_key_to_legal_acceptances.php`
+- `packages/document-lifecycle/database/migrations/2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names.php`
 
 ### Models
 
@@ -135,7 +136,7 @@ Document Lifecycle is an **Available** Capell package in the **Capell Publishing
 
 - Required tables: `document_lifecycle_documents`, `document_lifecycle_publications`, `legal_acceptances`.
 - Models: `DocumentAcceptanceBuilder`, `DocumentPublicationBuilder`, `Document`, `DocumentAcceptance`, `DocumentPublication`.
-- Migration files: `2026_05_10_190868_01_create_document_lifecycle_documents_table.php`, `2026_05_10_190868_02_create_document_lifecycle_publications_table.php`, `2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`, `2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`, `2026_07_23_150000_expand_legal_acceptance_subject_ids.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle.php`, `2026_11_03_130000_restrict_document_deletion_with_publications.php`, `2026_11_12_190000_add_acceptance_key_to_legal_acceptances.php`.
+- Migration files: `2026_05_10_190868_01_create_document_lifecycle_documents_table.php`, `2026_05_10_190868_02_create_document_lifecycle_publications_table.php`, `2026_05_10_190868_03_extend_legal_acceptances_for_document_lifecycle.php`, `2026_06_06_000001_add_review_dates_to_document_lifecycle_documents_table.php`, `2026_07_23_150000_expand_legal_acceptance_subject_ids.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle.php`, `2026_11_03_130000_restrict_document_deletion_with_publications.php`, `2026_11_12_190000_add_acceptance_key_to_legal_acceptances.php`, `2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships, null-on-delete relationships, and restricted-delete relationships; no timed pruning or retention schedule is declared in `capell.json`.
 

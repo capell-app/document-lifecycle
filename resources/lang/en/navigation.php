@@ -81,6 +81,11 @@ return [
         're_acceptance_description' => 'A new version was published after you accepted this document. Read it and accept it to keep your agreement current.',
         'review_and_accept' => 'Review and accept',
     ],
+    'tabs' => [
+        'all' => 'All',
+        'review_due' => 'Review due',
+        'expired' => 'Expired',
+    ],
     'status' => [
         'draft' => 'Draft',
         'active' => 'Active',
