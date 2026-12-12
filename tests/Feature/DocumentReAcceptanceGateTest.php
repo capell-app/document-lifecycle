@@ -222,7 +222,7 @@ it('warns before and after acceptance that an interrupted write must be submitte
 
     $url = (string) $this->post('/acceptance-test/account?tab=billing', ['change' => 'New address'])
         ->assertStatus(303)->assertSessionMissing('acceptance_test_saved_change')->headers->get('Location');
-    expect($url)->not->toContain('New%20address', 'New+address', 'change=');
+    expect($url)->not->toContain('New%20address')->not->toContain('New+address')->not->toContain('change=');
     $this->get($url)->assertOk()->assertSee($notice);
     $this->get($url . '&interrupted=0')->assertForbidden();
 

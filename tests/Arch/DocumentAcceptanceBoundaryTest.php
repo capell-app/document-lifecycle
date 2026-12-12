@@ -49,7 +49,7 @@ it('renders the hydrated acceptance page without queries or authoring state', fu
         ])->render();
 
         expect($html)->toContain('Customer terms', 'Visible &lt;script&gt;unsafe()&lt;/script&gt; text')
-            ->not->toContain('<script>', 'wire:', 'data-edit', '/admin', 'subject_id', 'acceptor_id', 'document_publication_id', 'Filament', 'signed_editor')
+            ->not->toContain('<script>')->not->toContain('wire:')->not->toContain('data-edit')->not->toContain('/admin')->not->toContain('subject_id')->not->toContain('acceptor_id')->not->toContain('document_publication_id')->not->toContain('Filament')->not->toContain('signed_editor')
             ->and(DB::connection()->getQueryLog())->toBe([]);
     } finally {
         DB::connection()->disableQueryLog();
