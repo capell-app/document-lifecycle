@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "1a956e61768d64e584c082c5cf1be98f5aa5a0d6",
+                "commit": "8e900d09ca02417db5a639195e70409407dcf51d",
                 "providers": {
-                    "Providers/DocumentLifecycleServiceProvider.php": "90e813bb3f62d59ff588ff4705c46747c949a32d75ae42172d66d03cdb4c52c1",
+                    "Providers/DocumentLifecycleServiceProvider.php": "3b11d480bcb778ead7a55addaf493c7bcfc3ac0a4dcb77f542a2be09b8082488",
                     "Providers/MigrationMetadataServiceProvider.php": "32bcad4250d49c4c38d6730ca99a3a0070335053a4b48f73142073fccc49e95f"
                 },
                 "configure": null

@@ -10,7 +10,7 @@
     "description": "Keeps every published version of a policy or contract unchanged and records who accepted it, from the admin or by the person themselves.",
     "product": {
         "group": "Capell Publishing",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "publishing"
     },
     "namespace": "Capell\\DocumentLifecycle",
@@ -77,7 +77,8 @@
                 "2026_09_29_120000_remove_implicit_timestamp_updates_from_document_lifecycle",
                 "2026_11_03_130000_restrict_document_deletion_with_publications",
                 "2026_11_12_190000_add_acceptance_key_to_legal_acceptances",
-                "2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names"
+                "2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names",
+                "2026_12_12_000001_convert_document_lifecycle_timestamp_columns_to_datetime"
             ],
             "requiredTables": [
                 "document_lifecycle_documents",
@@ -209,10 +210,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "Stores each published version of a document with a fingerprint, compares versions and records acceptances that cannot be edited later.",

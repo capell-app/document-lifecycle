@@ -59,6 +59,7 @@ final class DocumentLifecycleServiceProvider extends AbstractPackageServiceProvi
                 '2026_11_03_130000_restrict_document_deletion_with_publications',
                 '2026_11_12_190000_add_acceptance_key_to_legal_acceptances',
                 '2026_12_06_000001_shorten_prefixed_document_lifecycle_index_names',
+                '2026_12_12_000001_convert_document_lifecycle_timestamp_columns_to_datetime',
             ])
             ->hasCommand(ArchiveExpiredDocumentsCommand::class);
     }

@@ -4,6 +4,7 @@ All notable changes to `capell-app/document-lifecycle` will be documented in thi
 
 ## Unreleased
 
+- The empty acceptances list shows Core's single-line empty state; the scope note above the table still explains that people who never accepted are outside the outstanding report.
 - Added review-due and expiry dates for controlled documents, plus a daily `capell:document-lifecycle:archive-expired` command that archives active expired records.
 - Added signed JSON certificate downloads for individual acceptance records.
 - Stored content snapshots on new document publications and added JSON diff downloads from the publications relation manager.

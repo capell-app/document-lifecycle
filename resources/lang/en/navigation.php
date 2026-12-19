@@ -30,7 +30,6 @@ return [
     'outstanding' => [
         'scope' => 'The outstanding CSV only covers previous acceptors whose latest recorded acceptance does not match the current publication and content hash. People with no recorded acceptance are excluded; use your organisation’s audience list to follow up with them.',
         'empty' => 'No recorded acceptances',
-        'empty_description' => 'The outstanding CSV has no previous acceptors to assess. This does not mean everyone has accepted: people who have never accepted are outside this report.',
     ],
     'identities' => [
         'unrecorded' => 'Not recorded',

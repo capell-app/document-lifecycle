@@ -78,8 +78,10 @@ it('explains the limited empty result at the list and export handoff', function 
         'ownerRecord' => $document, 'pageClass' => EditDocument::class,
     ])->assertSuccessful()->assertCountTableRecords(0);
     $dom = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR, 'UTF-8');
+    // Core's one-action empty state shows a single heading, so the scope description above the table carries
+    // the explanation that people who never accepted are outside the report.
     expect($dom->documentElement?->textContent)->toContain(__('capell-document-lifecycle::navigation.outstanding.scope'))
-        ->toContain(__('capell-document-lifecycle::navigation.outstanding.empty_description'));
+        ->toContain(__('capell-document-lifecycle::navigation.outstanding.empty'));
 
     $component->mountAction(TestAction::make('export_outstanding_acceptances')->table());
     $modal = HTMLDocument::createFromString($component->getMountedActionModalHtml(), LIBXML_NOERROR, 'UTF-8');

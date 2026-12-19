@@ -54,7 +54,6 @@ final class AcceptancesRelationManager extends RelationManager
         return $table
             ->description(__('capell-document-lifecycle::navigation.outstanding.scope'))
             ->emptyStateHeading(__('capell-document-lifecycle::navigation.outstanding.empty'))
-            ->emptyStateDescription(__('capell-document-lifecycle::navigation.outstanding.empty_description'))
             ->modifyQueryUsing(function (Builder $query): Builder {
                 Gate::authorize('view', $this->getOwnerRecord());
 

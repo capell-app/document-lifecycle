@@ -11,7 +11,7 @@ Record acceptance logs the signed-in staff member's acceptance of the latest ver
 A review date is shown for reference and starts no tasks. The Acceptances tab lets you download a spreadsheet of who accepted each version, or a signed file for one record.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/document-lifecycle).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/document-lifecycle).
+- **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/publishing-studio ^1.0`.
 - **Install:** `composer require capell-app/document-lifecycle`.
 

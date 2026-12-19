@@ -30,7 +30,6 @@ return [
     'outstanding' => [
         'scope' => 'Die CSV-Datei der ausstehenden Zustimmungen umfasst nur frühere Akzeptierende, deren zuletzt erfasste Zustimmung nicht zur aktuellen Veröffentlichung und zum aktuellen Inhalts-Hash passt. Personen ohne erfasste Zustimmung sind nicht enthalten; nutzen Sie die Verteilerliste Ihrer Organisation, um sie nachzuverfolgen.',
         'empty' => 'Keine erfassten Zustimmungen',
-        'empty_description' => 'Die CSV-Datei der ausstehenden Zustimmungen enthält keine früheren Akzeptierenden, die bewertet werden könnten. Das bedeutet nicht, dass alle zugestimmt haben: Personen, die noch nie zugestimmt haben, sind in diesem Bericht nicht enthalten.',
     ],
     'identities' => [
         'unrecorded' => 'Nicht erfasst',
